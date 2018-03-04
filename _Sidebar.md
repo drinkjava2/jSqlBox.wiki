@@ -17,7 +17,7 @@
          *  [[多行Sql文本|多行Sql文本]] 
          *  [[抽象类实例化|抽象类实例化]] 
          *  [[接口实例化(考虑)|接口实例化]] 
-      *  [[NoSQL式查询|NoSQL式查询]] 
+      *  [[NoSQL查询|NoSQL查询]] 
     * [[jSqlBox进阶|jSqlBox进阶]]
       *  [[Handler类介绍|Handler类介绍]]
             * [[Handler类一览|Handler类一览]] 
