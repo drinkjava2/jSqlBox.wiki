@@ -167,9 +167,10 @@ NoSQL适合于查询对象关系复杂、普通SQL很难基至无法查询的场
 ![image](../blob/master/orm.png?raw=true)
 
 ```Java
-TinyNet net = ctx.netLoad(User.class, Role.class, Privilege.class, UserRole.class, RolePrivilege.class);
+TinyNet net = ctx.netLoad(User.class, Role.class, Privilege.class, UserRole.class,
+     RolePrivilege.class);
 Set<Privilege> privileges = net.findEntitySet(Privilege.class,
-    new Path(User.class).where("id='u1' or id='u2'").autoPath(Privilege.class));
+     new Path(User.class).where("id='u1' or id='u2'").autoPath(Privilege.class));
 for (Privilege privilege : privileges)
   System.out.print(privilege.getId()+" ");
 ```
