@@ -18,9 +18,8 @@ SQL写法1 - 带Connection参数，手工负责连接的获取和关闭, 这是S
       }
     }
 ```
-     
-     
-     
+　　  
+　　  
 SQL写法2 - 无Connection参数, 也是继承于DbUtils的QueryRunner。无需关心连接的获取和关闭，使用这种方式要注意SqlBoxContext的生成必须提供一个dataSource构造参数。
 ```Java
     try {
@@ -29,15 +28,14 @@ SQL写法2 - 无Connection参数, 也是继承于DbUtils的QueryRunner。无需�
       e.printStackTrace();
     }
 ```
-     
-     
-     
+　　  
+　　  
 SQL写法3 - nXxxx()方法，从jDbPro模块开始新加入的方法，不用再捕捉SqlException异常。SqlException异常转化为RuntimeException异常抛出，这种方式通常与支持声明式事务的AOP工具如Spring联用(详见demo中的jBooox或jsqlbox-spring两个项目中的示例)。
 ```Java
     ctx.nExecute("insert into users (name,address) values(?,?)", "Sam", "Canada");
 ```
-  
-  
+　　  
+　　  
 SQL写法4 - iXxxx()方法，SQL内嵌参数风格，在SQL里直接写参数，参数暂存在Threadlocal中,SQL执行时自动转化为preparedStatement，这种方式的优点是被赋值的字段和实际参数可以写在同一行上,字段多时利于维护，也方便根据不确定的条件动态拼接SQL，这是始于jSqlBox的技术创新。
 ```Java
   ctx.iExecute("insert into users (", //
