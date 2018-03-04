@@ -9,12 +9,12 @@ SQL写法1 - 带Connection参数，手工负责连接的获取和关闭, 这是S
       conn = ctx.prepareConnection();
       ctx.execute(conn, "insert into users (name,address) values(?,?)", "Sam", "Canada");
     } catch (SQLException e) {
-      e.printStackTrace();
+       doSomething(e);
     } finally {
       try {
         ctx.close(conn);
       } catch (SQLException e) {
-        e.printStackTrace();
+        doSomething(e);
       }
     }
 ```
@@ -25,7 +25,7 @@ SQL写法2 - 无Connection参数, 也是继承于DbUtils的QueryRunner。无需�
     try {
       ctx.execute("insert into users (name,address) values(?,?)", "Sam", "Canada");
     } catch (SQLException e) {
-      e.printStackTrace();
+        doSomething(e);
     }
 ```
 　　  
