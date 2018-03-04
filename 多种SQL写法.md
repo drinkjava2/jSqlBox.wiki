@@ -165,13 +165,11 @@ SQL写法11 - NoSQL式查询
 NoSQL适合于查询对象关系复杂、普通SQL很难基至无法查询的场合(例如对树结构的查询)。  
 对于下图的一组关系数据库表格，User与Role是多对多关系，Role与Privilege是多对多关系，UserRole和RolePrivilege是两个中间表，用来连接多对多关系。如果用普通的SQL进行多表关联查询比较麻烦，jSqlBox中包含了一个TinyNet子项目，专门用于将关系数据库转化为内存中的图结构，从而可以运用NoSql式查询方法，在节点间浏览查询。
 ![image](../blob/master/orm.png?raw=true)
-
+例如查询u1和u2对应有哪些Privilege,用以下两行代码即可：  
 ```Java
 TinyNet net = ctx.netLoad(User.class, Role.class, Privilege.class, UserRole.class,
      RolePrivilege.class);
 Set<Privilege> privileges = net.findEntitySet(Privilege.class,
      new Path(User.class).where("id='u1' or id='u2'").autoPath(Privilege.class));
-for (Privilege privilege : privileges)
-  System.out.print(privilege.getId()+" ");
 ```
 关于NoSQL查询的内容比较多，请详见右侧"NoSQL查询"链接。
