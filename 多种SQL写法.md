@@ -4,7 +4,7 @@ jSqlBox继承于DbUtils内核、无会话的架构设计，使得它支持SQL的
 
 SQL写法1 - 带Connection参数，手工负责连接的获取和关闭, 这是SqlBoxContext继承于DbUtils的QueryRunner的方法。
 ```Java
-     Connection conn = null;
+    Connection conn = null;
     try {
       conn = ctx.prepareConnection();
       ctx.execute(conn, "insert into users (name,address) values(?,?)", "Sam", "Canada");
