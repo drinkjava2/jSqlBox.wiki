@@ -32,7 +32,6 @@
       *  [[查询缓存|查询缓存]]
       *  [[动态配置|动态配置]]
       *  [[多数据源|多数据源]]
-    * [[TinyNet使用详解|TinyNet使用详解]] 
     * [[版本发布记录|版本发布记录]]
   * User's Guide
     * [[Motivation|Motivation]]
