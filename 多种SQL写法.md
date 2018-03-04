@@ -98,10 +98,10 @@ SQL写法9 - 链式风格，严格来说这种风格还是应该归类于ActiveR
 ``` 
 　　  
 　　  
-SQL写法10 - SqlMapper风格(我理解的SqlMapper是指在Java方法上配置好一个SQL文本,以后调用这个方法将自动转为对SQL的调用，如有不对处还望指正), 在jSqlBox中，SqlMapper风格是与ActiveRecord合体的，这样可以将继承来的简单的CRUD操作与复杂的SQL操作统一到同一个实体类上去了，接近传说中的充血模型。
+SQL写法10 - SqlMapper风格(我理解的SqlMapper是指在Java方法上配置好一个SQL文本,以后调用这个方法将自动转为对SQL的调用，如有不对处还望指正), 在jSqlBox中，SqlMapper风格是与ActiveRecord合体的，这样可以将继承来的简单的CRUD操作与复杂的SQL操作统一到同一个实体类上去了，接近传说中的充血模型。  
 　　  
-SqlMapper风格之一: 使用SQL注解
-'''
+SqlMapper风格之一: 使用SQL注解  
+```
 @Handler(MapListHandler.class)
 @Sql("select * from users where name=? and address=?")
 public List<Map<String, Object>> selectUsers(String name, String address) {
@@ -109,11 +109,11 @@ public List<Map<String, Object>> selectUsers(String name, String address) {
 };
 //主程序中：
 List<Map<String, Object>> users = new User().selectUsers("Tom", "China");
-'''
+```
 guess方法表示交给jSqlBox来根据SQL和Handler注解等来自动运行和装配出所需要返回的对象。
 　　  
-SqlMapper风格之二: 使用Java长文本*
-'''
+SqlMapper风格之二: 使用Java长文本
+```
 public List<User> selectUsersByText2(String name, String address) {
    return this.ctx().nQuery(new EntityListHandler(User.class), this.guessSQL(), name, address);
 }
@@ -126,11 +126,11 @@ public List<User> selectUsersByText2(String name, String address) {
 	 */
 //主程序中：
 List<User> users2 = new User().selectUsersByText2("Tom", "China");
-'''
+```
 利用Java的/*-注释来实现长文本支持，这是一个黑科技，付出的代阶是需要将Java实体类源码放在Resource目录而不是src目录，并在Maven中配置。详见"多行SQL文本"菜单链接中的介绍。guessSQL()方法自动判断出这个方法的SQL文本，可以是@Sql注解中的，也可以是长文本注解。
 
 SqlMapper风格之三: 抽象类实例化
-'''
+```
 public abstract List<User> selectUsersByText(String name, String address);
 	/*-
 	   select u.** 
@@ -142,12 +142,12 @@ public abstract List<User> selectUsersByText(String name, String address);
 //主程序中：
 AbstractUser user = ActiveRecord.create(AbstractUser.class);
 List<User> users2 = user.selectUsersByText("Tom", "China");
-'''
+```
 这个就纯粹是个恶意满满的黑科技了，不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不何证所有Java环境都能正确运行(仅在Tomcat/WebLogic上测试通过)。它存在的唯一意义也许就是当面试时回答错了"抽象类可不可以实例化"时拿出来顶缸了。  
 生成的user实例是AbstractUser的一个子类，而不是一个代理类。 
 
 SqlMapper风格之四: 接口类实例化, 定义一个接口，返回一个代理类(正在考虑中)
-'''
+```
 public List<User> selectUsersByText(String name, String address);
 	/*-
 	   select u.** 
@@ -159,7 +159,7 @@ public List<User> selectUsersByText(String name, String address);
 //主程序中：
 User user = ActiveRecord.create(AbstractUser.class);
 List<User> users2 = user.selectUsersByText("Tom", "China");
-'''
+```
 这个功能在jSqlBox中未实现，从技术角度来说没有问题，Spring和MyBatis早已实现，但对于我来说，一是因为太忙了，二是本人不是太喜欢，这种写法的唯一优点就是省略了方法体 "return guess(参数);",  少打了几个字，带来的问题却不少，打破了"ActiveRecord"与"SqlMapper"合体的理念，当遇到复杂的映射时，注解配置或XML配置都有隔靴搔痒之嫌，最简单的方法就是赤膊上阵，在方法体里自已装配对象，但问题是接口是不支持方法体的！
 
 #### NoSQL查询
