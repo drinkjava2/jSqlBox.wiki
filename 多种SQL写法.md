@@ -1,4 +1,4 @@
-jSqlBox继承于DbUtils内核、无线程的架构设计，使得它支持SQL的写法多种多样，从最底层的连接获取关闭全权控制到最顶层的ActiveRecord和NoSql式对象关联查询都有，可以说是一个“全栈”的持久层工具了。
+jSqlBox继承于DbUtils内核、无会话的架构设计，使得它支持SQL的写法多种多样，从最底层的控制连接的开启关闭到最顶层的ActiveRecord和NoSql式对象关联查询都有，从SQL写法这个角度来看，可以说是一个“全栈” 的持久层工具了。
 
 以下为各种SQL写法的快速一览，具体每种SQL的详细介绍请点击右侧的菜单。
 
@@ -55,25 +55,26 @@ SQL写法6 - xXxxx()方法，模板风格和Inline风格的结合使用：
     ctx.xExecute("insert into users (name, address) values(#{user.name},#{user.address})");
 ```
 
-SQL写法7 - Data Mapper数据映射风格，与Hibernate中的写法一样。从性能方面考虑，jSqlBox强烈建议实体类继承于ActiveRecord类，但是对于纯粹的POJO类，jSqlBox也是支持的： 
+SQL写法7 - Data Mapper数据映射风格，与Hibernate中的写法一样。从性能方面考虑，jSqlBox建议实体类继承于ActiveRecord类，但是对于纯粹的POJO类，jSqlBox也是支持的。与Hibernate不同的是, jSqlBox不对实体作代理化处理。 
 ```Java
     User user = new User("Sam", "Canada");
     ctx.insert(user);
 ```
 
-SQL写法8 - ActiveRecord风格，继承于ActiveRecord类的实体类，自动拥有insert/update/delete等CRUD方法和一个box()方法可用来在运行期动态更改配置。jSqlBox项目命名的由来即因为这个box()方法。 
+SQL写法8 - ActiveRecord风格，继承于ActiveRecord类的实体类，自动拥有insert/update/delete等CRUD方法和一个box()方法可用来在运行期动态更改配置。
 ```
     user = new User();
     user.setName("Sam");
     user.box().setContext(ctx); // set a SqlBoxContext to entity
     user.insert();
 ```
+
 以下是ActiveRecord风格的一个变种，使用这种写法的前提是必须在程序启动时调用SqlBoxContext.setDefaultContext(ctx)方法设定一个全局缺省上下文，适用于单数据源场合。这种写法的优点是业务方法里完全看不到持久层工具的影子: 
 ```Java
     User user = new User("Sam", "Canada").insert();
 ```
 
-SQL写法8 - 链式风格，严格来说这种风格还是应该归类于ActiveRecord模式：
+SQL写法9 - 链式风格，严格来说这种风格还是应该归类于ActiveRecord模式：
 ```Java
    链式风格之一：
    new User().put("id","u1").put("userName","user1").insert(); 
@@ -86,6 +87,40 @@ SQL写法8 - 链式风格，严格来说这种风格还是应该归类于ActiveR
    new Email().putValues("e1","email1","u1").insert();
    new Email().putValues("e2","email2","u1").insert();   
 ``` 
+
+SQL写法10 - SqlMapper风格(我理解的SqlMapper是指在Java方法上配置好一个SQL文本,以后调用这个方法将自动转为对SQL的调用，如有不对处还望指正), 对于jSqlBox来说，SqlMapper风格是可以与ActiveRecord合体的，这样就可以将继承来的简单的CRUD操作与复杂的SQL操作统一到同一个实体类上去了，这可能接近理想中的充血模型了。
+
+SqlMapper风格之一: 使用SQL注解
+'''
+@Handler(MapListHandler.class)
+@Sql("select * from users where name=? and address=?")
+public List<Map<String, Object>> selectUsers(String name, String address) {
+    return this.guess(name, address);
+};
+//主程序中：
+List<Map<String, Object>> users = user.selectUsers("Tom", "China");
+'''
+
+SqlMapper风格之二: 使用Java长文本
+'''
+public List<User> selectUsersByText2(String name, String address) {
+   return this.ctx().nQuery(new EntityListHandler(User.class), this.guessSQL(), name, address);
+}
+	/*-
+	   select u.** 
+	   from 
+	   users u
+	      where 
+	         u.name=? and address=?
+	 */
+//主程序中：
+List<User> users2 = user.selectUsersByText2("Tom", "China");
+'''
+
+
+
+
+
 
 #### NoSQL查询
 下面要介绍的是jSqlBox项目中的NoSql式查询方法，对于下图的一组关系数据库表格，User与Role是多对多关系，Role与Privilege是多对多关系，UserRole和RolePrivilege是两个中间表，用来连接多对多关系。如果用普通的SQL进行多表关联查询比较麻烦，jSqlBox中包含了一个TinyNet子项目，专门用于将关系数据库转化为内存中的图结构，从而可以运用NoSql式查询方法，在节点间浏览查询。
