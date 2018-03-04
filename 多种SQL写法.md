@@ -1,6 +1,6 @@
 jSqlBox继承于DbUtils内核、无会话的架构设计，使得它支持SQL的写法多种多样，从最底层的控制连接的开启关闭到最顶层的ActiveRecord和NoSql式对象关联查询都有，从SQL写法这个角度来看，可以说是一个“全栈” 的持久层工具了。
 
-以下为各种SQL写法的快速一览，具体每种SQL的深入介绍请点击右侧的菜单。
+以下为各种SQL写法的快速一览，具体每种写法的深入介绍请点击右侧的菜单。
 
 SQL写法1 - 带Connection参数，手工负责连接的获取和关闭, 这是SqlBoxContext继承于DbUtils的QueryRunner的方法。
 ```Java
