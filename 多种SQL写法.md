@@ -18,8 +18,8 @@ SQL写法1 - 带Connection参数，手工负责连接的获取和关闭, 这是S
       }
     }
 ```
-
-
+  
+  
 SQL写法2 - 无Connection参数, 也是继承于DbUtils的QueryRunner。无需关心连接的获取和关闭，使用这种方式要注意SqlBoxContext的生成必须提供一个dataSource构造参数。
 ```Java
     try {
@@ -28,14 +28,14 @@ SQL写法2 - 无Connection参数, 也是继承于DbUtils的QueryRunner。无需�
       e.printStackTrace();
     }
 ```
-
-
+  
+  
 SQL写法3 - nXxxx()方法，从jDbPro模块开始新加入的方法，不用再捕捉SqlException异常。SqlException异常转化为RuntimeException异常抛出，这种方式通常与支持声明式事务的AOP工具如Spring联用(详见demo中的jBooox或jsqlbox-spring两个项目中的示例)。
 ```Java
     ctx.nExecute("insert into users (name,address) values(?,?)", "Sam", "Canada");
 ```
-
-
+  
+  
 SQL写法4 - iXxxx()方法，SQL内嵌参数风格，在SQL里直接写参数，参数暂存在Threadlocal中,SQL执行时自动转化为preparedStatement，这种方式的优点是被赋值的字段和实际参数可以写在同一行上,字段多时利于维护，也方便根据不确定的条件动态拼接SQL，这是始于jSqlBox的技术创新。
 ```Java
   ctx.iExecute("insert into users (", //
@@ -43,8 +43,8 @@ SQL写法4 - iXxxx()方法，SQL内嵌参数风格，在SQL里直接写参数，
     " address ", param("Canada"), //
     ") ", valuesQuesions());
 ```
-
-
+  
+  
 SQL写法5 - tXxxx()方法, 模板风格，利用模板来存放SQL变量:
 ```Java
     Map<String, Object> params=new HashMap<String, Object>();
@@ -52,21 +52,22 @@ SQL写法5 - tXxxx()方法, 模板风格，利用模板来存放SQL变量:
     params.put("user", sam);
     ctx.tExecute(params,"insert into users (name, address) values(#{user.name},#{user.address})");
 ```
-
+  
+  
 SQL写法6 - xXxxx()方法，模板风格和Inline风格的结合使用：
 ```Java
     put0("user", new User("Sam", "Canada"));
     ctx.xExecute("insert into users (name, address) values(#{user.name},#{user.address})");
 ```
-
-
+  
+  
 SQL写法7 - Data Mapper数据映射风格，与Hibernate中的写法一样。从性能方面考虑，jSqlBox建议实体类继承于ActiveRecord类，但是对于纯粹的POJO类，jSqlBox也是支持的。与Hibernate不同的是, jSqlBox不对实体作代理化处理。 
 ```Java
     User user = new User("Sam", "Canada");
     ctx.insert(user);
 ```
-
-
+  
+  
 SQL写法8 - ActiveRecord风格，继承于ActiveRecord类的实体类，自动拥有insert/update/delete等CRUD方法和一个box()方法可用来在运行期动态更改配置。
 ```
     user = new User();
@@ -74,14 +75,14 @@ SQL写法8 - ActiveRecord风格，继承于ActiveRecord类的实体类，自动�
     user.box().setContext(ctx); // set a SqlBoxContext to entity
     user.insert();
 ```
-
-
+  
+  
 以下是ActiveRecord风格的一个变种，使用这种写法的前提是必须在程序启动时调用SqlBoxContext.setDefaultContext(ctx)方法设定一个全局缺省上下文，适用于单数据源场合。这种写法的优点是业务方法里完全看不到持久层工具的影子: 
 ```Java
     User user = new User("Sam", "Canada").insert();
 ```
-
-
+  
+  
 SQL写法9 - 链式风格，严格来说这种风格还是应该归类于ActiveRecord模式：
 ```Java
    链式风格之一：
@@ -95,10 +96,9 @@ SQL写法9 - 链式风格，严格来说这种风格还是应该归类于ActiveR
    new Email().putValues("e1","email1","u1").insert();
    new Email().putValues("e2","email2","u1").insert();   
 ``` 
-
-
+  
+  
 SQL写法10 - SqlMapper风格(我理解的SqlMapper是指在Java方法上配置好一个SQL文本,以后调用这个方法将自动转为对SQL的调用，如有不对处还望指正), 对于jSqlBox来说，SqlMapper风格是可以与ActiveRecord合体的，这样就可以将继承来的简单的CRUD操作与复杂的SQL操作统一到同一个实体类上去了，这可能接近理想中的充血模型了。
-
 
 SqlMapper风格之一: 使用SQL注解
 '''
@@ -110,8 +110,7 @@ public List<Map<String, Object>> selectUsers(String name, String address) {
 //主程序中：
 List<Map<String, Object>> users = user.selectUsers("Tom", "China");
 '''
-
-
+  
 SqlMapper风格之二: 使用Java长文本
 '''
 public List<User> selectUsersByText2(String name, String address) {
