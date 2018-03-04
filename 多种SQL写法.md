@@ -172,4 +172,4 @@ TinyNet net = ctx.netLoad(User.class, Role.class, Privilege.class, UserRole.clas
 Set<Privilege> privileges = net.findEntitySet(Privilege.class,
      new Path(User.class).where("id='u1' or id='u2'").autoPath(Privilege.class));
 ```
-jSqlBox中没有通常的一对一、一对多之类的关联映射配置，而是利用数据库外键配置结合NoSQL查询来实现对象间的游历查询，而且是只读的。关于NoSQL查询的内容比较多，请详见右侧"NoSQL查询"链接。
+jSqlBox中没有通常的一对一、一对多之类的关联映射配置，而是利用数据库外键配置结合NoSQL查询来实现对象间的游历查询，而且是只读的。关于NoSQL查询的内容比较多，请详见右侧"TinyNet使用详解"一节。
