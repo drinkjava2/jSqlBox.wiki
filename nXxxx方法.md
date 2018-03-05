@@ -1,6 +1,6 @@
 #### SQL写法： nXxxx方法
 
-nXxxx是个统称，指的是n小写字母开头的一系列SQL方法，如nQuery、nExecute、nInsert等等方法，这是从jDbPro模块开始新加入的方法，不用再捕捉SqlException异常。"n"表示"No"或"New"的意思。 运行期如果发生SqlException异常将转化为运行时异常(RuntimeException)抛出，通常程序员不必去捕捉这些异常，而是通过配置一个支持声明式事务的AOP工具如Spring等捕获运行时异常，自动回滚事务。这种用法的优点是程序员不必进行繁琐的异常捕获处理，可以将精力集中于业务代码。使用nXxxx系列方法的前提是在构造SqlBoxContext时要提供一个DataSource参数。
+nXxxx是个统称，指的是n小写字母开头的一系列SQL方法，如nQuery、nExecute、nInsert等等方法，这是从jDbPro模块开始新加入的方法，不用再捕捉SqlException异常。"n"表示"No"或"New"的意思。 运行期如果发生SqlException异常将转化为运行时异常(RuntimeException)抛出，通常程序员不必去捕捉这些异常，而是通过配置一个支持声明式事务的AOP工具如Spring等捕获运行时异常(见jBooox和jsqlbox-spring示例项目)，自动回滚事务。这种用法的优点是程序员不必进行繁琐的异常捕获处理，可以将精力集中于业务代码。使用nXxxx系列方法的前提是在构造SqlBoxContext时要提供一个DataSource参数。
 ```Java
 ctx.nExecute("insert into users (name,address) values(?,?)", "Sam", "Canada");
 ctx.nExecute("update users set name=?, address=?", "Tom", "China");
