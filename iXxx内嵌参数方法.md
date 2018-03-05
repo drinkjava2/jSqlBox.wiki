@@ -3,7 +3,7 @@
 SQL内嵌参数(Inline风格)，在SQL里直接写参数，参数暂存在Threadlocal中,SQL执行时自动转化为preparedStatement，这种方式的优点是被赋值的字段和实际参数可以写在同一行上,字段多时利于维护，也方便根据不确定的条件动态拼接SQL。这是始于jSqlBox的技术创新。很多场合业务逻辑不复杂，但是字段很多，SQL写得很长，当要添加、修改一个字段时，光是找到这个字段和它对应的是哪一个参数就很麻烦(用模板是一种方案，但模板也有它的问题，占位符要多打几个字，模板本身的快速定位也是个问题。)，利用SQL内嵌参数这种写法，可以方便地增加、删除字段，因为每一个字段和它对应的实参都写在了同一行上。 
 ```Java
   ctx.iExecute("insert into users (", //
-    " name,", param0("Sam"), //在类开头用import SqlBoxContext.*来静态引入param0等方法
+    " name,", param0("Sam"), //在类开头用import static SqlBoxContext.*来静态引入param0等方法
     " age, ", param(10), //
     " address ", param("Canada"), //
     ") ", valuesQuesions());
