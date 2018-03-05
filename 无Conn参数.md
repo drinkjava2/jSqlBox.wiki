@@ -1,4 +1,4 @@
-#### SQL写法2 - 无Connection参数
+#### SQL写法： 无Connection参数
 
 这种用法也是继承于DbUtils的QueryRunner, 在execute、query等方法中不放入Connection参数，使用这种用法时必须在构造SqlBoxContext实例时提供一个DataSource参数，
 ```Java
