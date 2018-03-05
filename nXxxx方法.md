@@ -8,4 +8,4 @@ Assert.assertEquals(1L,
    ctx.nQueryForObject("select count(*) from users where name=? and address=?", "Tom", "China"));
 ctx.nExecute("delete from users where name=? or address=?", "Tom", "China");
 ```
-注意：当没有对SqlBoxContext进行事务配置时，每一个nXxxx方法如nExecute、nQuery等都工作在自动提交模式，也就是说，各个SQL方法是互相独立的，没有被事务保护，适用于只读或不重要的场合。当要求各个方法工作在同一个事务中时，必须在构造SqlBoxContext实例同时进行它的事务配置，详见右侧的“事务配置"链接。  
+注意：当没有对SqlBoxContext进行事务配置时，每一个nXxxx方法如nExecute、nQuery等都工作在自动提交模式，也就是说，各个SQL方法是互相独立的，没有被事务保护，适用于只读或不重要的场合。当要求各个方法工作在同一个事务中时，必须在构造SqlBoxContext实例同时进行它的事务配置，详见右侧的“事务配置"链接。(以下的iXxxx、tXxxx、xXxx系列方法以及ActiveRecord等都类似，只要在构建SqlBoxContext时不配置它的事务，默认都工作在自动提交模式）
