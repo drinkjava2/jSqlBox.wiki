@@ -31,6 +31,9 @@
   *  [[查询缓存|查询缓存]]
   *  [[动态配置|动态配置]]
   *  [[多数据源|多数据源]]
+* [[示例项目]]
+
+
 * [[版本发布记录|版本发布记录]]
 * [[Motivation|Motivation]]
 * [[Getting Started|GettingStarted]]
