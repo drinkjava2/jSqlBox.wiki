@@ -1,0 +1,34 @@
+#### SQL写法： iXxxx()方法
+
+SQL内嵌参数(Inline风格)，在SQL里直接写参数，参数暂存在Threadlocal中,SQL执行时自动转化为preparedStatement，这种方式的优点是被赋值的字段和实际参数可以写在同一行上,字段多时利于维护，也方便根据不确定的条件动态拼接SQL。这是始于jSqlBox的技术创新。很多场合业务逻辑不复杂，但是字段很多，SQL写得很长，当要添加、修改一个字段时，光是找到这个字段和它对应的是哪一个参数就很麻烦(用模板是一种方案，但模板也有它的问题，占位符要多打几个字，模板本身的快速定位也是个问题。)，利用SQL内嵌参数这种写法，可以方便地增加、删除字段，因为每一个字段和它对应的实参都写在了同一行上。 
+```Java
+  ctx.iExecute("insert into users (", //
+    " name,", param0("Sam"), //在类开头用import SqlBoxContext.*来静态引入param0等方法
+    " age, ", param(10), //
+    " address ", param("Canada"), //
+    ") ", valuesQuesions());
+  param0("Tom", "China");
+  ctx.iExecute("update users set name=?,address=?");
+  Assert.assertEquals(1L, ctx
+    .iQueryForObject("select count(*) from users where name=? and address=?" + param0("Tom", "China")));
+  ctx.iExecute("delete from users where name=", question0("Tom"), " or address=", question("China"));
+```
+为了防止线程局部变量参数互相干扰， 每次使用iXxxx系列方法时第一个参数必须用param0()来清除之前的所有旧参数，另外也不允许方法嵌套调用，这是使用它时必须注意的一个小坑，但是只要注意了上述两点，它带来的便利还是不少的例如：
+
+根据条利动态拼接SQL:
+```
+ctx.queryForLongValue("Select count(*) from tb_user where ", 
+                (condition == 1 || condition == 3) ? "userName=? and address=?" + param0(u.getName(), u.getAddress())
+                        : "1=1 ",
+                (condition == 2) ? " and userName=" + param(u.getName()) : "",
+                (condition == 3) ? " and age=" + param(u.getAge()) : "");
+```
+
+写出支持重构的SQL:
+```
+ctx.iExecute("insert into ", USER, " ( ", //USER、NAME是在User类中定义的常量，静态引入
+	NAME, ",", param0("Sam"), //
+	ADDRESS, " ", param("Canada"), //
+	") ", valuesQuesions());
+```
+支持重构的优点不光是可以方便地变更字段名，更重要的是提高可维护性，例如一个类有30个字段，在程序中出现10个SQL调用，现在想添加一个字段怎么办，只需要将某个字段注释掉，在IDE中将显示出这10个SQL的位置（出错了)，在10个SQL处分别添加完新字段后再将注释掉的字段回原即可。
