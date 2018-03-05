@@ -98,7 +98,7 @@ SQL写法9 - 链式风格，严格来说这种风格还是应该归类于ActiveR
 ``` 
 　　  
 　　  
-SQL写法10 - SqlMapper风格(我理解的SqlMapper是指在Java方法上配置好一个SQL文本,以后调用这个方法将自动转为对SQL的调用，如有不对处还望指正), 在jSqlBox中，SqlMapper风格是与ActiveRecord合体的，这样可以将继承来的简单的CRUD操作与复杂的SQL操作统一到同一个实体类上去了，接近传说中的充血模型。  
+SQL写法10 - SqlMapper风格(我理解的SqlMapper是指在Java方法上配置好一个SQL文本,以后调用这个方法将自动转为对SQL的调用), 在jSqlBox中，SqlMapper风格是与ActiveRecord合体的，这样可以将继承来的简单的CRUD操作与复杂的SQL操作统一到同一个实体类上去。  
 　　  
 SqlMapper风格之一: 使用SQL注解  
 ```
@@ -127,7 +127,7 @@ public List<User> selectUsersByText2(String name, String address) {
 //主程序中：
 List<User> users2 = new User().selectUsersByText2("Tom", "China");
 ```
-利用Java的/*-注释来实现多行文本支持，这是一个黑科技，付出的代阶是需要将Java实体类源码放在Resource目录而不是src目录，并在Maven中配置。详见"多行SQL文本"菜单链接中的介绍。guessSQL()方法自动判断出这个方法的SQL文本，可以是Sql注解或多行文本之一。
+利用Java的/*-注释来实现多行文本支持，这是一个黑科技，付出的代阶是需要将Java实体类源码放在Resource目录而不是src目录，并在Maven中配置。详见"多行SQL文本"菜单链接中的介绍。guessSQL()方法自动判断出这个方法的SQL文本，是Sql注解或多行文本之一。这种方式实现多行文本支持的优点是可以利用IDE快速定位到SQL文本。
 
 SqlMapper风格之三: 抽象类实例化
 ```
