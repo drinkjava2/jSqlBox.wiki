@@ -17,8 +17,8 @@ SQL内嵌参数(Inline风格)，在SQL里直接写参数，参数暂存在Thread
 
 根据条利动态拼接SQL:
 ```
-ctx.queryForLongValue("Select count(*) from tb_user where ", 
-                (condition == 1 || condition == 3) ? "userName=? and address=?" + param0(u.getName(), u.getAddress())
+ctx.queryForLongValue("Select count(*) from tb_user where ", param0(),
+                (condition == 1 || condition == 3) ? "userName=? and address=?" + param(u.getName(), u.getAddress())
                         : "1=1 ",
                 (condition == 2) ? " and userName=" + param(u.getName()) : "",
                 (condition == 3) ? " and age=" + param(u.getAge()) : "");
