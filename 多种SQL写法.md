@@ -143,7 +143,7 @@ public abstract List<User> selectUsersByText(String name, String address);
 AbstractUser user = ActiveRecord.create(AbstractUser.class);
 List<User> users2 = user.selectUsersByText("Tom", "China");
 ```
-这纯粹是个试验大于实用的黑科技了，不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不保证所有Java环境都能正确运行(仅在Tomcat/WebLogic上测试通过)。生成的user实例是AbstractUser的一个子类，而不是一个代理类。 
+这纯粹是个试验大于实用的黑科技了，如果说多行文本还比较麻烦的话，这个甚至不能保证能运行了。不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不保证所有Java环境下都能编译通过(仅在Tomcat/WebLogic上测试过)。生成的user实例是AbstractUser的一个子类，而不是一个代理类。 
 
 SqlMapper风格之四: 接口类实例化, 定义一个接口，返回一个代理类(正在考虑中)
 ```
