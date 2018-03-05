@@ -13,7 +13,7 @@ SQL内嵌参数(Inline风格)，在SQL里直接写参数，参数暂存在Thread
     .iQueryForObject("select count(*) from users where name=? and address=?" + param0("Tom", "China")));
   ctx.iExecute("delete from users where name=", question0("Tom"), " or address=", question("China"));
 ```
-为了防止线程局部变量参数互相干扰， 每次使用iXxxx系列方法时第一个参数必须用param0方法来清除之前的所有旧参数，另外也不允许方法嵌套调用，这是使用它时必须注意的一个坑，但是只要注意了上述两点，它带来的便利还是不少的例如：
+为了防止线程局部变量参数互相干扰， 每次使用iXxxx系列方法时第一个参数必须用param0方法来清除之前的所有旧参数，另外也不允许方法嵌套调用，这是使用它时必须注意的一个坑，但是只要注意了上述两点，它带来的便利还是不少的，例如：
 
 根据条利动态拼接SQL:
 ```
