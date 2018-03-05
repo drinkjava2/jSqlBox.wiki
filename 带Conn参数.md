@@ -1,4 +1,4 @@
-#### SQL写法一： 带Connection参数  
+#### SQL写法： 带Connection参数  
 
 这是DbUtils对JDBC的包装，手工负责连接的获取和关闭，在exceute、query等方法中要给出一个Connection参数，SqlBoxContext继承于DbUtils的QueryRunner的方法, 是DbUtils的QueryRunner类的子类，所以可以直接使用DbUtils的所有方法。
 用法示例
