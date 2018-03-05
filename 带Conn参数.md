@@ -24,4 +24,4 @@
 如果在始初化SqlBoxContext时没有给定DataSource参数，则Connection必须要用dataSource.getConnection()等方法手工获得。
 如果在始初化SqlBoxContext时给了一个DataSource实例作为参数，在运行期也可以用prepareConnection()方法来获取一个Connection实例。
 
-DbUtils对Jdbc的包装还比较原始，这种用法有可能抛出SQLException异常，这是一个必须捕获的Checked异常。
+DbUtils对Jdbc的包装还比较原始，这种用法有可能抛出SQLException异常，这是一个必须捕捉的Checked异常。
