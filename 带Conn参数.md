@@ -20,3 +20,5 @@ DbUtils对JDBC的包装，手工负责连接的获取和关闭，在exceute、qu
 ```
 如果在始初化SqlBoxContext时没有给定DataSource参数，则Connection必须要用dataSource.getConnection()等方法手工获得。
 如果在始初化SqlBoxContext时给了一个DataSource实例作为参数，在运行期可以也可以用prepareConnection()方法来获取一个Connection实例。
+
+DbUtils对Jdbc的包装还比较原始，这种用法有可能抛出SQLException异常，这是一个Check异常必须捕获并处理。
