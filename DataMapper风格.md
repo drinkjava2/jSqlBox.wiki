@@ -9,3 +9,4 @@ DataMapper风格，实际上就是通常类似Hibernate的session.save(pojo)这�
     User user2 = ctx.load(User.class, "Sam");
     ctx.delete(user2);
 ```
+jSqlBoxContext是无会话(Sessionless)的轻量级工具，实体Bean总是无状态的(实际上内存里有一个配置缓存)，不分什么VO、PO、DTO之类的，从View层传来的Form Bean可以直接用insert方法存到数据库，从数据库load出来的实体bean可以直接传递到view层。
