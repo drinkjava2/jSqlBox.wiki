@@ -7,7 +7,8 @@ SQL写法1 - 带Connection参数，手工负责连接的获取和关闭, 这是S
     Connection conn = null;
     try {
       conn = ctx.prepareConnection();
-      ctx.execute(conn, "insert into users (name,address) values(?,?)", "Sam", "Canada");
+      ctx.execute(conn, 
+         "insert into users (name,address) values(?,?)", "Sam", "Canada");
     } catch (SQLException e) {
        doSomething(e);
     } finally {
@@ -50,7 +51,8 @@ SQL写法5 - tXxxx()方法, 模板风格，利用模板来存放SQL变量:
     Map<String, Object> params=new HashMap<String, Object>();
     User sam = new User("Sam", "Canada") 
     params.put("user", sam);
-    ctx.tExecute(params,"insert into users (name, address) values(#{user.name},#{user.address})");
+    ctx.tExecute(params,
+       "insert into users (name, address) values(#{user.name},#{user.address})");
 ```
 jSqlBox的模板是可以更换的，它自带两种模板，一个是使用#{}占位符，一个是使用:占位符。并且在demo目录下也有一个演示jSqlBox使用BeetlSql的模板的例子。  
 　　  
