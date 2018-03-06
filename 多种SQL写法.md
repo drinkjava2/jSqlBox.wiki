@@ -117,7 +117,7 @@ guess方法表示交给jSqlBox来根据SQL和Handler注解等来自动运行和�
 SqlMapper风格之二: 使用Java多行文本
 ```
 public List<User> selectUsersByText2(String name, String address) {
-   return this.ctx().nQuery(new EntityListHandler(User.class), this.guessSQL(), name, address);
+   return ctx().nQuery(new EntityListHandler(User.class), guessSQL(), name, address);
 }
 	/*-
 	   select u.** 
