@@ -1,6 +1,6 @@
 #### SQL写法: ActiveRecord风格
 
-继承于ActiveRecord类或实现ActiveRecordSupport接口的实体类，将拥有insert/update/delete等CRUD方法和一个box()方法可用来在运行期动态更改配置。jSqlBox项目命名的由来即因为这个box()方法。 
+继承于ActiveRecord类或实现了ActiveRecordSupport接口的实体类，将拥有insert/update/delete等CRUD方法和一个box()方法可用来在运行期动态更改配置。jSqlBox项目命名的由来即因为这个box()方法。 
 ```
 User user = new User(); //注:User类继承于ActiveRecord类
 user.box().setContext(ctx); // 设定一个SqlBoxContent
