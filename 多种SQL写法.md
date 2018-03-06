@@ -100,8 +100,7 @@ SQL写法9 - 链式风格，严格来说这种风格还是应该归类于ActiveR
 ``` 
 　　  
 　　  
-SQL写法10 - SqlMapper风格(我理解的SqlMapper是指在Java方法上配置好一个SQL文本,以后调用这个方法将自动转为对SQL的调用), 在jSqlBox中，SqlMapper风格是与ActiveRecord合体的，这样可以将继承来的简单的CRUD操作、复杂的SqlMapper以及其它业务方法统一到同一个实体类上去，达到贫血模型和充血模型合二为一的效果。
-　　  
+SQL写法10 - SqlMapper风格  
 SqlMapper风格之一: 使用SQL注解  
 ```
 @Handler(MapListHandler.class)
