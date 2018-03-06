@@ -58,8 +58,8 @@ jSqlBox的模板是可以更换的，它自带两种模板，一个是使用#{}�
 　　  
 SQL写法6 - xXxxx()方法，模板风格和Inline风格的结合使用：
 ```Java
-    put0("user", new User("Sam", "Canada"));
-    ctx.xExecute("insert into users (name, address) values(#{user.name},#{user.address})");
+    put0("user", new User("Sam"));
+    ctx.xExecute("insert into users (name) values(#{user.name})");
 ```
 　　  
 　　  
