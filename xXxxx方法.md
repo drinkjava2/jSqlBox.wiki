@@ -1,6 +1,6 @@
 #### SQL写法： xXxxx()模板方法
 
-xXxxx()系列方法，Inline风格和模板风格的混用，x开头表示"mix"的意思。这种用法不需要创建一个Map，而是直接利用ThreadLocal技术将模板参数暂存到线程局部变量里，优点是少打几个字，代码更精简，缺点是同iXxxx系列方法一样，必须先调用put0()或put0("key",value)方法，将旧的线程局部变量清空，防止出现线程局部变量打架的问题。
+xXxxx()系列方法，Inline风格和模板风格的混用，x开头表示"mix"的意思。这种用法不需要创建一个Map，而是直接利用ThreadLocal技术将模板参数暂存到线程局部变量里，可以少打几个字，代码更精简。缺点是同iXxxx系列方法一样，必须先调用put0()或put0("key",value)方法，将旧的线程局部变量清空，防止出现线程局部变量打架的问题。
 ```Java
 User user = new User("Sam", "Canada");
 User tom = new User("Tom", "China");
