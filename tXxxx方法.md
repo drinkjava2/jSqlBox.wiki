@@ -1,6 +1,6 @@
-#### SQL写法： tXxxx()方法
+#### SQL写法： tXxxx()模板方法
 
-模板风格，利用模板来写SQL，参数放在Map里传入:
+tXxxx()系列方法，利用模板来写SQL，参数放在Map里传入:
 ```Java
     Map<String, Object> params=new HashMap<String, Object>();
     params.put("user", new User("Sam", "Canada"));
