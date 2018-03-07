@@ -3,7 +3,7 @@
 jSqlBox中包含了一个名为TinyNet的小模块，专门用来进行对象间的关联查询，它先将关系数据库用普通的SQL查询调入内存中，然后转化为一种对象间互相关联的图结构，从而可以运用NoSql式查询方法，在节点间浏览查询。  
 　　  
 对于下图的一组关系数据库表格，User与Role是多对多关系，Role与Privilege是多对多关系，UserRole和RolePrivilege是两个中间表，用来连接多对多关系。如果用普通的SQL进行多表关联查询比较麻烦，jSqlBox中包含了一个TinyNet子项目，专门用于将关系数据库转化为内存中的图结构，从而可以运用NoSql式查询方法，在节点间浏览查询。
-![image](../orm.png)
+![image](../blob/master/orm.png?raw=true)
 
 NoSql查询示例1 一 查找u1和u2两个用户所具有的权限
 ```Java
@@ -73,7 +73,7 @@ TinyNet的加载也可以手工按需加载，而不是用netLoad方法全表调
 上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。
 
 NoSql查询示例5 一 树结构的查询，对于Adjacency List模式存储的树结构数据表，利用NoSQL查询非常方便，例如如下数据库表格：
-![image](../tree.png)
+![image](../blob/master/tree.png?raw=true)
 查询B节点和D节点的所有子节点(含B和D节点本身)：
 ```Java
     TinyNet net = ctx.netLoad(TreeNode.class);
