@@ -74,7 +74,7 @@ guessSQL()方法用来手工获取当前方法的SQL文本，可以是@Sql注解
         </executions>
       </plugin> 
 ```
-以上只是针对Maven+Eclipse开发环境，如果使用Gradle或其它开发环境的，请自行配置。
+以上只是针对Maven+Eclipse开发环境，如果使用Gradle或其它开发环境的，请自行配置。  
 　　  
 　　  
 SqlMapper风格之三: 抽象类实例化
