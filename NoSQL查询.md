@@ -26,11 +26,10 @@ NoSql查询示例1 一 查找u1和u2两个用户所具有的权限
 
 NoSql查询示例2 一 自动越级查询。示例1的写法比较啰嗦，下面是等价写法，用autoPath方法可以自动计算出搜索路径，从而实现越级查询：
 ```Java
-    TinyNet net = ctx.netLoad(new User(), new Role(), Privilege.class, UserRole.class, RolePrivilege.class);
+    TinyNet net = ctx.netLoad(new User(), new Role(), Privilege.class, 
+        UserRole.class, RolePrivilege.class);
     Set<Privilege> privileges = net.findEntitySet(Privilege.class,
         new Path(User.class).where("id='u1' or id='u2'").autoPath(Privilege.class));
-    for (Privilege privilege : privileges)
-      System.out.print(privilege.getId()+" ");
 ```
 注意autoPath方法仅适用于查找路径唯一的情况，如果从User到Privilege有多个不同路径通达，就不能应用autoPath方法，而必须写出全路径。
 
