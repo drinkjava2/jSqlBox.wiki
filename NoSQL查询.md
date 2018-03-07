@@ -57,7 +57,8 @@ NoSql查询示例3 一 Java原生方法判断。用Java原生方法进行节点�
   }
 ```
 
-NoSql示例4  手工加载。 TinyNet的加载也可以手工按需加载，而不是用netLoad方法全表调入，例如下表运行两个SQL，分两次查询数据库并将结果合并成一个TinyNet实例：
+NoSql示例4  手工加载。 
+TinyNet的加载也可以手工按需加载，而不是用netLoad方法全表调入，例如下表运行两个SQL，分两次查询数据库并将结果合并成一个TinyNet实例，查询方法可以写得很简单，也可以写成复杂的多表关联查询，都没有关系，TinyNet会自动跟据数据库的主键、外键值将这些记录拼成内存中的图结构:
 ```Java
     List<Map<String, Object>> mapList1 = ctx.nQuery(new MapListHandler(netProcessor(User.class, Address.class)),
         "select u.**, a.** from usertb u, addresstb a where a.userId=u.id");
