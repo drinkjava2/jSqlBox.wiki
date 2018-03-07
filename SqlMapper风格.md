@@ -36,7 +36,7 @@ public class User extends ActiveRecord{
 //主程序中：
 List<User> users2 = new User().selectUsersByText2("Tom", "China");
 ```
-上例中如果不用guess方法，也可以手工装配结果如用下行来代替：  
+上例中如果不用guess方法，也可以手工执行SQL并返回结果，如用下行来代替效果是一样的：  
 return ctx().nQuery(new EntityListHandler(User.class), guessSQL(), name, address);  
 guessSQL()方法用来手工获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql的为准。  
 
