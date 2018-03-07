@@ -40,7 +40,7 @@ List<User> users2 = new User().selectUsersByText2("Tom", "China");
 return ctx().nQuery(new EntityListHandler(User.class), guessSQL(), name, address);  
 guessSQL()方法用来手工获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql的为准。  
 
-利用Java的/*- */注释来实现多行文本支持，是个黑科技，详细介始请见[这里](https://my.oschina.net/drinkjava2/blog/1611028)，优点是可以利用IDE快速定位到SQL文本。 缺点是需要将Java实体类源码放在Resource目录而不是src目录，并在Maven的<build><plugins>节点中添加如下配置:
+利用Java的/*- */注释来实现多行文本支持，是个黑科技，详细介始请见[这里](https://my.oschina.net/drinkjava2/blog/1611028)，优点是可以利用IDE快速定位到SQL文本。 缺点是需要将Java实体类源码放在Resources目录而不是src目录，并在Maven的<build><plugins>节点中添加如下配置:
 ```
      <plugin>
         <groupId>org.codehaus.mojo</groupId>
