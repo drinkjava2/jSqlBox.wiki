@@ -70,11 +70,11 @@ SQL写法7 - Data Mapper数据映射风格，与Hibernate中的写法一样。�
 ```
 　　  
 　　  
-SQL写法8 - ActiveRecord风格，继承于ActiveRecord类的实体类，自动拥有insert/update/delete等CRUD方法和一个box()方法可用来在运行期动态更改配置。
+SQL写法8 - ActiveRecord风格，继承于ActiveRecord类的实体类，自动拥有insert/update/delete等CRUD方法。
 ```
     user = new User();
     user.setName("Sam");
-    user.box().setContext(ctx); // set a SqlBoxContext to entity
+    user.useContext(ctx); // set a SqlBoxContext to entity
     user.insert();
 ```
 　　  
@@ -128,7 +128,7 @@ public List<User> selectUsersByText2(String name, String address) {
 //主程序中：
 List<User> users2 = new User().selectUsersByText2("Tom", "China");
 ```
-利用Java的/*-注释来实现多行文本支持，这是一个黑科技，付出的代阶是需要将Java实体类源码放在Resource目录而不是src目录，并在Maven中配置。详见"多行SQL文本"菜单链接中的介绍。guessSQL()方法自动判断出这个方法的SQL文本，是Sql注解或多行文本之一。这种方式实现多行文本支持的优点是可以利用IDE快速定位到SQL文本。
+利用Java的/*-注释来实现多行文本支持，这是一个黑科技，付出的代阶是需要将Java实体类源码放在Resource目录而不是src目录，并在Maven中配置。详见"多行SQL文本"菜单链接中的介绍。guessSQL()方法自动判断出这个方法的SQL文本，是Sql注解还是多行文本。用Java实现多行文本支持的优点是可以利用IDE可以快速定位到SQL文本。
 
 SqlMapper风格之三: 抽象类实例化
 ```
@@ -160,7 +160,7 @@ public List<User> selectUsersByText(String name, String address);
 User user = ActiveRecord.create(AbstractUser.class);
 List<User> users2 = user.selectUsersByText("Tom", "China");
 ```
-这个功能在jSqlBox中未实现，从技术角度来说没有问题，Spring和MyBatis早已实现，但对于我来说，一是因为太忙了，二是本人不是太喜欢，这种写法的唯一优点就是省略了方法体 "return guess(参数);",  少打了几个字，带来的问题却不少，打破了"ActiveRecord"与"SqlMapper"合体的理念，当遇到复杂的映射时，注解配置或XML配置都有隔靴搔痒之嫌，最简单的办法就是赤膊上阵，在方法体里自已装配对象，但问题是接口是不支持方法体的！
+这个功能在jSqlBox中未实现，从技术角度来说没有问题，Spring和MyBatis早已实现，但对于我来说，一是因为太忙了，二是本人不是太喜欢，这种写法的唯一优点就是省略了方法体 "return guess(参数);",  少打了几个字，带来的问题却不少，打破了"ActiveRecord"与"SqlMapper"合体的理念，当遇到复杂的映射时，注解配置或XML配置都有隔靴搔痒之嫌，最简单的办法就是赤膊上阵，在方法体里自已装配对象，但问题是接口是不支持方法体的。
 
 SQL写法11 - NoSQL式查询  
 NoSQL适合于查询对象关联复杂、普通SQL很难基至无法查询的场合(例如对树结构的查询)。  
