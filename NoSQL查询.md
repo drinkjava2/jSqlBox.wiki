@@ -136,8 +136,8 @@ public class UserRole extends ActiveRecord {
 
 jSqlBox支持动态配置，例如可以在运行期动态地添加或删除实体的外键约束配置(每个实体实例的配置都是实本类的配置的副本，只要不调用toCreateDDL方法生成脚本并执行，对实际数据库没影响)，也就是等同于创建/删除对象间的关联，然后就可以用NoSQL方式查询了，例如，如果在运行期调用如下语句：  
 userRole.columnModel("userId").singleFKey("emailtb","id");   
-就建立起了userRole的userId字段和Email的id字段的的外键约束关系了，也就等同于，然后就可以将userRole或userRole.tableModel()作为参数去加载EntityNet了：  
+就建立起了userRole的userId字段和Email的id字段的的外键约束关系了，也就等同于实体间的关联关系了，然后就可以将userRole或userRole.tableModel()作为参数去加载EntityNet了：  
 EntityNet net =  ctx.netLoad(userRole, Email.class);  
-netLoad方法参数和EntityNetHandler的构造参数是可以接收实体类、实体实例、TableModel实例作为参数的。  
+netLoad方法参数和EntityNetHandler的构造参数可以接收实体类、实体实例、TableModel实例作为参数。  
 
 用注解方式配置的实体关系是固定的，如果只是想配置实体间的关系，而不想在输出DDL时生成外键约束脚本，可以在字段@SingleFKey中设置ddl=false参数即可，或是每次运行期动态创建一个外键约束，显然第一种方法更方便一点，但第二种方法更显活一点。
