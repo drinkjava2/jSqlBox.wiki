@@ -13,7 +13,7 @@ SQL内嵌参数(Inline风格)，在SQL里直接写参数，参数暂存在Thread
     .iQueryForObject("select count(*) from users where name=? and address=?" + param0("Tom", "China")));
   ctx.iExecute("delete from users where name=", question0("Tom"), " or address=", question("China"));
 ```
-虽然jSqlBox在每个方法执行结束后自动清除所有线程局部变量，但为了以防万一，每次使用iXxxx系列方法时第一个参数必须调用param0方法来清除之前的所有旧线程局部变量参数，另外也不允许方法嵌套调用，这是使用它时必须注意的一个坑，但是只要注意了上述两点，它带来的便利还是不少的，例如：
+虽然jSqlBox在每个方法执行结束后自动清除所有线程局部变量，但为了以防万一，每次使用iXxxx系列方法时第一个参数必须调用param0或question0方法来清除之前的所有旧线程局部变量参数，另外也不允许方法嵌套调用，这是使用它时必须注意的一个坑，但是只要注意了上述两点，它带来的便利还是不少的，例如：
 
 当需要根据复杂的条利来动态拼接SQL时，如果不想使用模板语言，利用Inline风格配合Java本身的语法，也是一种简单明了的解决方案:
 ```
