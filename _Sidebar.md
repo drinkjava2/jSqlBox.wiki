@@ -13,7 +13,7 @@
   *  [[链式写法|链式写法]] 
   *  [[SqlMapper风格|SqlMapper风格]] 
   *  [[NoSQL查询|NoSQL查询]] 
-* [[jSqlBox进阶|jSqlBox进阶]]
+* [[jSqlBox进阶]]
   *  [[Handler类介绍|Handler类介绍]]
         * [[Handler类一览|Handler类一览]] 
         * [[自定义Handler类|自定义Handler类]] 
