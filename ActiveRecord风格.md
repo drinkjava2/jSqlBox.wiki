@@ -1,6 +1,6 @@
 #### SQL写法: ActiveRecord风格
 
-继承于ActiveRecord类或实现了ActiveRecordSupport接口的实体类，将拥有insert/update/delete等CRUD方法。ActiveRecord模式的优点是基于实体类操作数据库, 支持实体字段名重构，但它是缺点是只能对一行数据库记录操作，不能实现复杂的SQL逻辑。
+继承于ActiveRecord类或实现了ActiveRecordSupport接口的实体类，将拥有insert/update/delete等CRUD方法。ActiveRecord模式的优点是基于实体类操作数据库, 支持实体字段名重构，但它的缺点是只能对一行数据库记录操作，不能实现复杂的SQL逻辑。
 ```
 User user = new User(); //注:User类继承于ActiveRecord类
 user.useContext(ctx); // 设定一个SqlBoxContent
