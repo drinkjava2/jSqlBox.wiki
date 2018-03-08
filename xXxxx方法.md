@@ -12,3 +12,4 @@ Assert.assertEquals(1L,ctx.xQueryForObject("select count(*) from users where ${c
    put0("name", "Tom"), put("addr", "China"), replace("col", "name")));
 ctx.xExecute("delete from users where name=#{u.name} or address=#{u.address}", put0("u", tom));
 ```
+上例中replace方法是对模板中的${变量名}进行直接替换，这是为了防止打字错误造成SQL注入，特别设计的方法。参数必须用put或put0方法注入，直接替换的字符串值必须用replace(或replace0)方法。
