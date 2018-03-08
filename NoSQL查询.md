@@ -69,7 +69,7 @@ TinyNet的加载也可以手工按需加载，而不是用netLoad方法全表调
     ctx.netJoinList(net, mapList2);
     Assert.assertEquals(15, net.size());
 ```
-上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。(u.##这种两个井号方式，将只调入所有主键和外键字段，目前还在开发中)
+上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。(“u.##”这种两个井号写法，将只调入所有主键和外键字段，目前还在开发中)
 
 NoSql查询示例5 一 树结构的查询，对于Adjacency List模式存储的树结构数据表，利用NoSQL查询非常方便，例如如下数据库表格：
 ![image](../blob/master/tree.png?raw=true)
