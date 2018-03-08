@@ -140,4 +140,4 @@ userRole.columnModel("userId").singleFKey("emailtb","id");
 EntityNet net =  ctx.netLoad(userRole, Email.class);  
 netLoad方法参数和EntityNetHandler的构造参数可以接收实体类、实体实例、TableModel实例作为参数。  
 
-用注解方式配置的实体关系是固定的，如果只是想配置实体间的关系，而不想在输出DDL时生成外键约束脚本，可以在字段@SingleFKey中设置ddl=false参数即可，或是每次运行期动态创建一个外键约束，显然第一种方法更方便一点，但第二种方法更显活一点。
+用注解方式配置的实体关系是固定的，如果只是想配置实体间的关系，而不想在输出DDL时生成外键约束脚本，可以在注解@SingleFKey或@FKey中设置ddl=false即可，或是每次运行期动态创建一个外键约束，显然第一种方法更方便一点，但第二种方法更显活一点。
