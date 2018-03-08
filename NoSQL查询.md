@@ -35,7 +35,7 @@ NoSql查询示例2 一 按全路径查询
 * netLoad方法将根据所给参数，调入所在表的所有内容，在内存中拼成EntityNet实例代表的图状结构。因为netLoad方法是全表加载，当表行数多时，不应当使用这个方法，而应该手工利用SQL查询进行加载以提高性能，见下面手工加载一节。注意EntityNet不是线程安全类，在多线程环境下不同线程修改同一个EntityNet实例时要小心。
 * 与netLoad方法类似的一个方法是netLoadSketch方法，不是将加载所有字段，而是加载整个表的主键和外键字段，这种懒加载可以提高性能。
 * Path用于定义一个查找路径，构造器的第一个参数由两个字母组成，首字母S表示查找当前节点，P表示查找父节点，C表示查找子节点。第二个字母"-"表示查找的中间结果不放入查询结果，"+"则放入查询结果，"*"表示递归当前路径查找所有节点并放入查询结果。第二个参数定义目标对象类、类实例或数据库表名，第三个参数为可变参数，为两个目标之间的关联属性或关联列(即单外键或复合外键的列名)，例如User和UserRole之间的关联字段为"userId"。
-* Path的where()方法定义一个表达式，用于判断节点是否可以选中，表达式支持的关键字有: 当前实体的所有字段名、>、 <、 =、 >、=、 <=、 +、 -、 *、/、null、()、not 以及 equals、contains等常见字符串函数，详见手册或单元测试源码。
+* Path的where()方法定义一个表达式，用于判断节点是否可以选中，表达式支持的关键字有: 当前实体的所有字段名、>、 <、 =、 >、=、 <=、 +、 -、 *、/、null、()、not 以及以下字符串函数：equals、equalsIgnoreCase、contains、containsIgnoreCase、startWith 、startWithIgnoreCase、endWith、endWithIgnoreCase。
 * Path的nextPath()方法用于定义下一个查找路径。  
 　　  
 　　  
@@ -65,7 +65,7 @@ NoSql查询示例3 一 Java原生方法判断。
 　　  
 　　  
 NoSql示例4  手工加载。 
-目前jSqlBox还做不到直接根据Path在数据库中查询，而是需要用netLoad方法进行全表载入之后再查询，这是非常占用资源的，为了提高效率，EntityNet的加载也可以手工按SQL查询进行加载，例如下例运行两个SQL，分两次查询数据库并将结果合并成一个EntityNet实例，EntityNet会自动根据数据库的主键、外键值将这些记录拼成内存中的图结构：
+目前jSqlBox还做不到直接根据Path在数据库中查询，而是需要用netLoad方法进行全表载入之后再查询，这是非常占用资源的，为了提高效率，EntityNet的加载可以手工按SQL查询进行加载，例如下例运行两个SQL，分两次查询数据库并将结果合并成一个EntityNet实例，EntityNet会自动根据数据库的主键、外键值将这些记录拼成内存中的图结构：
 ```Java
     List<Map<String, Object>> mapList1 = ctx.nQuery(new MapListHandler(netProcessor(User.class, Address.class)),
         "select u.**, a.** from usertb u, addresstb a where a.userId=u.id");
@@ -78,6 +78,7 @@ NoSql示例4  手工加载。
     Assert.assertEquals(15, net.size());
 ```
 上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。(注：目前正在构思两个井号如“u.##”这种写法，将只调入所有主键和外键字段)   
+netCreate和netJoinList方法接收一个 List<Map<String, Object>>类型的参数，用来转化为EntityNet实例。
 　  
 　　  
 NoSql查询示例5 一 树结构的查询，对于Adjacency List模式存储的树结构数据表，利用NoSQL查询非常方便，例如如下数据库表格：
