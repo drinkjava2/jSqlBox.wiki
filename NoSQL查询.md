@@ -17,7 +17,7 @@ for (Privilege privilege : privileges)
       System.out.print(privilege.getId() + " ");
  //输出结果：p1 p2 p3 
 ```
-给定一个起点new Path(User.class)，给定一个终点autoPath(Privilege.class),EntityNet将自动越级查找出所有关联的终点节点。注意autoPath方法仅适用于查找路径唯一的情况，如果从User到Privilege有多个不同路径通达，就不能应用autoPath方法，而必须写出全路径。  
+给定一个起点new Path(User.class)，给定一个终点autoPath(Privilege.class)，EntityNet将自动越级查找出所有关联的终点节点。注意autoPath方法仅适用于查找路径唯一的情况，如果从User到Privilege有多个不同路径通达，就不能应用autoPath方法，而必须写出全路径。  
 　　  
 　　  
 NoSql查询示例2 一 按全路径查询  
