@@ -84,8 +84,8 @@ List<Map<String, Object>> mapList1 = ctx.nQuery(new EntitySqlMapListHandler(User
 netCreate和netJoinList方法接收一个List<Map<String, Object>>类型的参数，用来转化为EntityNet实例。对于并非从数据库查询来的List<Map<String, Object>>类型的数据库也可样接受，但后者必须额外在方法参数里提供实体类、实体或TableModel实例作为配置参数。
 　  
 　　  
-NoSql查询示例5 一 树结构的查询，对于Adjacency List模式存储的树结构数据表，利用NoSQL查询非常方便，例如如下数据库表格：
-![image](../blob/master/tree.png?raw=true)
+NoSql查询示例5 一 树结构的查询，对于Adjacency List模式存储的树结构数据表，利用NoSQL查询非常方便，例如如下数据库表格：  
+![image](../blob/master/tree.png?raw=true)  
 查询B节点和D节点的所有子节点(含B和D节点本身)：
 ```Java
     EntityNet net = ctx.netLoad(TreeNode.class);
