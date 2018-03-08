@@ -22,4 +22,4 @@ user2.delete();
     user2 = user.load("Sam");
     user2.delete();
 ```
-上述这种方式是ActiveRecord模式的特例，适用于单数据源的场合，当用到多个数据源在同一个项目中时，还是必须用xxx.box.setContext(ctx)方法来为每个ActiveRecord实体设定它的SqlBoxContext实例。
+上述这种方式是ActiveRecord模式的特例，适用于单数据源的场合，当用到多个数据源在同一个项目中时，还是必须用entity.useContext(ctx)方法来为每个ActiveRecord实体设定它的SqlBoxContext实例。
