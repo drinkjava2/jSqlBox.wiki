@@ -19,7 +19,7 @@ NoSql查询示例1 一 查找u1和u2两个用户所具有的权限
 ```
 说明:
 * netLoad方法将根据所给参数，调入所在表的所有内容，在内存中拼成TinyNet实例代表的图状结构。注意TinyNet不是线程安全类，在多线程环境下使用要小心。
-* 与netLoad方法类似的一个方法是netLoadSketch方法，不是将全表加载，而是只加载所有主键和外键字段，这种懒加载可以提高性能并节约内存。
+* 与netLoad方法类似的一个方法是netLoadSketch方法，不是将加载所有字段，而是加载整个表的主键和外键字段，这种懒加载可以提高性能。
 * Path用于定义一个查找路径，构造器的第一个参数由两个字母组成，首字母S表示查找当前节点，P表示查找父节点，C表示查找子节点。第二个字母"-"表示查找的中间结果不放入查询结果，"+"则放入查询结果，"*"表示递归当前路径查找所有节点并放入查询结果。第二个参数定义目标对象类、类实例或数据库表名，第三个参数为可变参数，为两个目标之间的关联属性或关联列(即单外键或复合外键的列名)，例如User和UserRole之间的关联字段为"userId"。
 * Path的where()方法定义一个表达式，用于判断节点是否可以选中，表达式支持的关键字有: 当前实体的所有字段名、>、 <、 =、 >、=、 <=、 +、 -、 *、/、null、()、not 以及 equals、contains等常见字符串函数，详见手册或单元测试源码。
 * Path的nextPath()方法用于定义下一个查找路径。
@@ -92,6 +92,45 @@ NoSql查询示例5 一 树结构的查询，对于Adjacency List模式存储的�
       System.out.print(node.getId() + " ");
     输出: B H A D 
 ```
-对于海量数据的大树，用netLoad方法调入全表到内存再用NoSQL方法查询是不现实的，这时可利用数据库的递归查询功能将一棵子树查找到内存中再用NoSQL方法查询。如果数据库不支持递归或有性能问题，也可参照本人发明的无限深度树方案的第三种方案（见http://drinkjava2.iteye.com/blog/2353983 ），可以仅用一条SQL语句查询出所需要的子树调入内存中。 
+对于海量数据的大树，用netLoad方法调入全表到内存再用NoSQL方法查询是不现实的，这时可利用数据库的递归查询功能将一棵子树查找到内存中再用NoSQL方法查询。如果数据库不支持递归或有性能问题，也可参照本人发明的无限深度树第二种存储方案（见http://drinkjava2.iteye.com/blog/2353983 ），可以仅用一条SQL语句查询出所需要的子树调入内存中。 
 
-对了，可能有人已经注意到，在上面的示例中，什么一对多，多对多之类其它ORM工具必不可少的配置在哪里? 答案是：还记得一开始动态配置的示例演示中，有这么一句么: u.tableModel().fkey().columns("teamId").refs("team", "id"); 这就是多对一配置了，还有一个FKey注解也是干同样的事，表示给user数据库表的teamId列添加数据库外键，参考team表的id主键字段。外键就是关系，这是为什么关系数据库被称为关系数据库，关系数据库只存在"多对一"这种唯一的关联，所以jSqlBox中没有什么多对多、一对多的配置，完全是基于传统的ER建模。jSqlBox支持复合主键和复合外键(详见jDialects项目)。程序员在运行期可以在程序里自由地添加或删除实体的外键约束配置(每个实体的配置都是固定配置的副本，只要不调用toCreateDDL方法生成脚本并执行，对实际数据库是没影响的)，从而可以自由地创建对象间的关联，然后就可以用NoSQL方式查询了。另外说一下:NoSql查询是在不同类型的节点间浏览，所以返回结果也可以是不同的实体类，因篇幅原因就不在这里演示了。
+NoSql查询示例6 - 返回不同的类
+见下例，使用findNodeMapByEntities方法，可以一次查询出不同类型的实例:
+```
+		int sampleSize = 20;
+		int queyrTimes = 10;
+		for (int i = 0; i < sampleSize; i++) {
+			new User().put("id", "usr" + i).put("userName", "user" + i).insert();
+			for (int j = 0; j < sampleSize; j++)
+				new Email().put("id", "email" + i + "_" + j, "userId", "usr" + i).insert();
+		}
+		EntityNet net = ctx.netLoad(new User(), Email.class);
+		Map<Class<?>, Set<Node>> result =
+                       net.findNodeMapByEntities(new Path("S+", Email.class).nextPath("P+", User.class, "userId"));
+		}
+		System.out.println("user selected2:" + result.get(User.class).size());
+		System.out.println("email selected2:" + result.get(Email.class).size());
+	}
+```
+
+对了，可能有人已经注意到，在上面的示例中，什么一对多，多对多之类其它ORM工具必不可少的配置在哪里? 答案是：没有。  
+开个玩笑，还是有的，如果你打开单元测试源码，可以看到UserRole类的代码是这样子的:
+```
+@Table(name = "userroletb")
+public class UserRole extends ActiveRecord {
+	@Id
+	@UUID25
+	String id;
+
+	@SingleFKey(refs = { "usertb", "id" })
+	String userId;
+```
+这个就是多对一配置了(还有一个FKey注解也是干同样的事，但是功能更强，支持复合外键)，表示给UserRole的userId字段有一个数据库外键，参考usertb表的id主键字段。外键就是关系，这是为什么关系数据库被称为关系数据库，关系数据库只存在"多对一"这种唯一的关联，所以jSqlBox中没有什么多对多、一对多的配置，而是完全是借用了数据库的主键、外键配置。jSqlBox支持复合主键和复合外键(配置方法详见jDialects项目)。
+
+jSqlBox支持动态配置，例如可以在运行期动态地添加或删除实体的外键约束配置(每个实体实例的配置都是实本类的配置的副本，只要不调用toCreateDDL方法生成脚本并执行，对实际数据库是没影响的)，从而可以自由地创建/删除对象间的关联，然后就可以用NoSQL方式查询了，例如，如果在运行期调用如下语句：  
+userRole.box().getTableModel().column("userId").singleFKey("emailtb","id");   
+就建立起了userRole的userId字段和Email的id字段的的外键约束关系，然后再就可以将userRole或userRole.tableModel()作为参数去加载EntityNet了：  
+EntityNet net =  ctx.netLoad(userRole, Email.class);  
+netLoad方法参数和EntityNetHandler的构造参数是可以接收实体类、实体实例、TableModel实例作为参数的。  
+
+用注解方式配置的实体关系是固定的，如果只是想配置实体间的关系，而不想在输出DDL时生成外键约束脚本，可以在字段@SingleFKey中设置ddl=false参数即可，或是每次运行期动态创建一个外键约束，显然第一种方法更方便一点，但第二种方法更显活一点。
