@@ -67,18 +67,21 @@ NoSql查询示例3 一 Java原生方法判断。
 NoSql示例4  手工加载。 
 目前jSqlBox还做不到直接根据Path在数据库中查询，而是需要用netLoad方法进行全表载入之后再查询，这是非常占用资源的，为了提高效率，EntityNet的加载可以手工按SQL查询进行加载，例如下例运行两个SQL，分两次查询数据库并将结果合并成一个EntityNet实例，EntityNet会自动根据数据库的主键、外键值将这些记录拼成内存中的图结构：
 ```Java
-    List<Map<String, Object>> mapList1 = ctx.nQuery(new MapListHandler(netProcessor(User.class, Address.class)),
-        "select u.**, a.** from usertb u, addresstb a where a.userId=u.id");
-    EntityNet net = ctx.netCreate(mapList1);
-    Assert.assertEquals(10, net.size());
+List<Map<String, Object>> mapList1 = ctx.nQuery(new EntitySqlMapListHandler(User.class, Address.class),
+	 "select u.**, a.** from usertb u, addresstb a where a.userId=u.id");
 
-    List<Map<String, Object>> mapList2 = ctx.nQuery(new MapListHandler(),
-        netConfig(Email.class) + "select e.** from emailtb as e");
-    ctx.netJoinList(net, mapList2);
-    Assert.assertEquals(15, net.size());
+ EntityNet net = ctx.netCreate(mapList1);
+ Assert.assertEquals(10, net.size());
+
+ Email e = new Email();
+ e.alias("e");
+ List<Map<String, Object>> mapList2 = ctx.nQuery(new EntitySqlMapListHandler(e),
+				"select e.id as e_id from emailtb as e");
+ ctx.netJoinList(net, mapList2);
+ Assert.assertEquals(15, net.size());
 ```
-上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。(注：目前正在构思两个井号如“u.##”这种写法，将只调入所有主键和外键字段)   
-netCreate和netJoinList方法接收一个 List<Map<String, Object>>类型的参数，用来转化为EntityNet实例。
+上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。（目前正在考虑开发两个##号这种写法，表示只加载主、外键字段）
+netCreate和netJoinList方法接收一个List<Map<String, Object>>类型的参数，用来转化为EntityNet实例。对于并非从数据库查询来的List<Map<String, Object>>类型的数据库也可样接受，但后者必须额外在方法参数里提供实体类、实体或TableModel实例作为配置参数。
 　  
 　　  
 NoSql查询示例5 一 树结构的查询，对于Adjacency List模式存储的树结构数据表，利用NoSQL查询非常方便，例如如下数据库表格：
