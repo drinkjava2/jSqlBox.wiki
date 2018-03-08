@@ -1,8 +1,10 @@
 #### NoSQL查询
 
 jSqlBox中包含了一个名为EntityNet的小模块，专门用来进行对象间的关联查询，它先将关系数据库用普通的SQL查询调入内存中，然后转化为对象间互相关联的图结构，从而可以运用NoSQL式查询方法，在节点间浏览查询。加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要用到EntityNet以及NoSql查询，只有当对象关联关系非常复杂的时候，引入NoSQL查询才会起到比较好的简化编程工作量的效果。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库。　　  
-对于下图的一组关系数据库表格，User与Role是多对多关系，Role与Privilege是多对多关系，UserRole和RolePrivilege是两个中间表，用来连接多对多关系。如果用普通的SQL进行多表关联查询比较麻烦，而用NoSQL式查询则非常简单明了
+对于下图的一组关系数据库表格，User与Role是多对多关系，Role与Privilege是多对多关系，UserRole和RolePrivilege是两个中间表，用来连接多对多关系。如果用普通的SQL进行多表关联查询比较麻烦，而用NoSQL式查询则非常简单明了  
+  　　  
 ![image](../blob/master/orm.png?raw=true)
+  　　  
   　　  
 NoSql查询示例1 一 自动越级查询  
 查找u1和u2两个用户所具有的权限:  
