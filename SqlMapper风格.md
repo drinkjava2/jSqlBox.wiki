@@ -38,7 +38,8 @@ List<User> users2 = new User().selectUsersByText2("Tom", "China");
 ```
 上例中如果不用guess方法，也可以手工执行SQL并返回结果，如用下行来代替效果是一样的：  
 return ctx().nQuery(new EntityListHandler(User.class), guessSQL(), name, address);  
-guessSQL()方法用来手工获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql的为准。
+上例中的ctx()方法是ActiverRecord类提供的，返回当前的SqlBoxContext实例。  
+guessSQL()方法也是ActiverRecord类提供的，用来获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql的为准。
 
 利用Java的/*- */注释来实现多行文本支持，是个黑科技，详细介始请见[这里](https://my.oschina.net/drinkjava2/blog/1611028)，优点是可以利用IDE快速定位到SQL文本。 缺点是需要将Java实体类源码放在Resources目录而不是src目录，并在Maven的<build><plugins>节点中添加如下配置:
 ```
@@ -74,12 +75,12 @@ guessSQL()方法用来手工获取当前方法的SQL文本，可以是@Sql注解
         </executions>
       </plugin> 
 ```
-以上只是针对Maven+Eclipse开发环境，如果使用Gradle或其它开发环境的，请自行配置。  
+以上只是针对Maven+Eclipse开发环境，如果使用Gradle或其它开发环境的，请自行想办法配置。  
 　　  
 　　  
 SqlMapper风格之三: 抽象类实例化
 ```
-public abstract class AbstractUser extends ActiveRecord{ 
+public abstract class AbstractUser extends User{//这里User是ActiverRecord子类 
 
   public abstract List<User> selectUsersByText(String name, String address);
 	/*-
