@@ -113,4 +113,4 @@ public List<User> selectUsersByText(String name, String address);
 UserMapper userMappper= ctx.create(UserMapper.class);
 List<User> users= userMappper.selectUsersByText("Tom", "China");
 ```
-这个功能正在开发中，在jSqlBox下次更新时将提供，从技术角度来说没有问题，Spring和MyBatis早已实现，而且不需要用到黑科技，只需要用到Java的动态代理。这种方式适合于运行简单的SQL查询，或仅仅用来返回SQL文本本身或PreparedSQL对象。因为jSqlBox的注解和Handler类很少，应付不了复杂的映射，不象MyBatis一样可以用XML配置，当映射复杂时，最简单的办法就是在方法体里自已动手装配对象，而接口是不能有方法体的。
+这个功能正在开发中，在jSqlBox下次更新时将提供，从技术角度来说没有问题，Spring和MyBatis早已实现，而且不需要用到黑科技，只需要用到Java的动态代理。这种方式适合于运行简单的SQL查询，或仅仅用来返回SQL文本本身或PreparedSQL对象。因为jSqlBox的注解和Handler类很少，guess方法应付不了复杂的映射，不象MyBatis一样可以用XML配置，当映射复杂时，最简单的办法是在方法体里自已动手装配对象，而接口是不能有方法体的。
