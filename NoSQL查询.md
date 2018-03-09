@@ -139,7 +139,7 @@ for (int i = 0; i < queyrTimes; i++)
 System.out.println("user selected2:" + result.get(User.class).size());
 System.out.println("email selected2:" + result.get(Email.class).size());
 ```
-加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要滥用NoSql查询，只有当对象关联关系非常复杂的时候，才需要考虑引入NoSQL查询以简化编程。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库，并jSqlBox的查询缓存和EntityNet的查询缓存以提高性能(这两种查询缓存是不一样的，jSqlBox的查询缓存是在运行SQL之前判断是否同样的SQL查询已经在缓存里保存了结果，是针对SQL的，而EntityNet的查询缓存用于判断相同的节点遍历查询条件下的查询结果是否已有缓存，是针对节点的)。EntityNet的查询缓存非常占用内存，而且只要是缓存就会有脏数据现象，所以EntityNet的查询缓存默认是关闭的，必须手工用setAllowQueryCache方法为每个EntityNet打开缓存功能。即使打开了查询缓存，在细粒度上对于每一层搜索路径，也可以用setCacheable(false)去禁用查询缓存，如以下语句等同于没有打开缓存功能：  
+加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要滥用NoSql查询，只有当对象关联关系非常复杂的时候，才需要考虑引入NoSQL查询以简化编程。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库，并开启jSqlBox的查询缓存和EntityNet的查询缓存以提高性能(这两种查询缓存是不一样的，jSqlBox的查询缓存是在运行SQL之前判断是否同样的SQL查询已经在缓存里保存了结果，是针对SQL的，而EntityNet的查询缓存用于判断相同的节点遍历查询条件下的查询结果是否已有缓存，是针对节点的)。EntityNet的查询缓存非常占用内存，而且只要是缓存就会有脏数据现象，所以EntityNet的查询缓存默认是关闭的，必须手工用setAllowQueryCache方法为每个EntityNet打开缓存功能。即使打开了查询缓存，在细粒度上对于每一层搜索路径，也可以用setCacheable(false)去禁用查询缓存，如以下语句等同于没有打开缓存功能：  
 net.findNodeMapByEntities(new Path("S+", User.class).setCacheable(false).nextPath("C+", Email.class, "userId"));
 　　  
 　　  
