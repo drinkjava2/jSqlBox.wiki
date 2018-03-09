@@ -121,7 +121,7 @@ System.out.println("Email selected:" + result.get(Email.class).size());
 ```
 注意上例中的+号表示查询出的结果要放在返回Map中。
 
-NoSql查询示例7 - 开启NoSql查询缓存  
+NoSql查询示例7 - 开启EntityNet查询缓存  
 ```
 int sampleSize = 30;
 int queyrTimes = 100;
