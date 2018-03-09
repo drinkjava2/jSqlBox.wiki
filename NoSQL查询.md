@@ -35,8 +35,8 @@ NoSql查询示例2 一 按全路径查询
 详细说明:
 * netLoad方法将根据所给参数，调入所在表的所有内容，在内存中拼成EntityNet实例代表的图状结构。因为netLoad方法是全表加载，当表行数多时，不应当使用这个方法，而应该手工利用SQL查询进行加载以提高性能，见下面手工加载一节。注意EntityNet不是线程安全类，在多线程环境下不同线程修改同一个EntityNet实例时要小心。
 * 与netLoad方法类似的一个方法是netLoadSketch方法，不是将加载所有字段，而是加载整个表的主键和外键字段，这种懒加载可以提高性能。
-* Path用于定义一个查找路径，构造器的第一个参数由两个字母组成，首字母S表示查找当前节点，P表示查找父节点，C表示查找子节点。第二个字母"-"表示查找的中间结果不放入查询结果，"+"则放入查询结果，"*"表示递归当前路径查找所有节点并放入查询结果。第二个参数定义目标对象类、类实例或数据库表名，第三个参数为可变参数，为两个目标之间的关联属性或关联列(即单外键或复合外键的列名)，例如User和UserRole之间的关联字段为"userId"。
-* Path的where()方法定义一个表达式，用于判断节点是否可以选中，表达式支持的关键字有: 当前实体的所有字段名、>、 <、 =、 >、=、 <=、 +、 -、 *、/、null、()、not 以及以下字符串函数：equals、equalsIgnoreCase、contains、containsIgnoreCase、startWith 、startWithIgnoreCase、endWith、endWithIgnoreCase。
+* Path用于定义一个查找路径，构造器的第一个参数由两个字母组成，首字母S表示查找当前节点，P表示查找父节点，C表示查找子节点。第二个字母"-"表示查找的中间结果不放入查询结果，"+"则放入查询结果，"*"表示递归当前路径查找所有节点并放入查询结果。第二个参数定义目标对象类、类实例或数据库表名，第三个参数为可变参数，为两个目标之间的关联属性或关联列(即单外键或复合外键的列名，或实体类的字段名也可)，例如User和UserRole之间的关联字段为"userId"。第一个参数如果省略的话默认为"S-"类型。
+* Path的where()方法定义一个表达式，用于判断节点是否可以选中，表达式支持的关键字有: 当前实体的所有字段名、>、 <、 =、 >、=、 <=、 +、 -、 *、/、null、()、not 以及以下字符串函数：equals、equalsIgnoreCase、contains、containsIgnoreCase、startWith 、startWithIgnoreCase、endWith、endWithIgnoreCase，以及一个问号占位符，用于防止类似SQL注入之类的入侵。
 * Path的nextPath()方法用于定义下一个查找路径。  
 　　  
 　　  
@@ -138,7 +138,8 @@ for (int i = 0; i < queyrTimes; i++)
 System.out.println("user selected2:" + result.get(User.class).size());
 System.out.println("email selected2:" + result.get(Email.class).size());
 ```　　  
-加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要滥用NoSql查询，只有当对象关联关系非常复杂的时候，才需要考虑引入NoSQL查询以简化编程。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库，并开启EntityNet的查询缓存以提高性能(jSqlBox的查询缓存和EntityNet的查询缓存是不一样的，jSqlBox的查询缓存是在运行SQL之前判断是否同样的SQL查询已经在缓存里保存了结果，是针对SQL的，而EntityNet的查询缓存用于判断相同的节点遍历查询条件下的查询结果是否已有缓存，是针对节点的)。EntityNet的查询缓存很占用内存，而且只要是缓存就会有脏数据现象，所以EntityNet的查询缓存默认是关闭的，必须手工用setAllowQueryCache方法为每个EntityNet打开缓存功能。
+加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要滥用NoSql查询，只有当对象关联关系非常复杂的时候，才需要考虑引入NoSQL查询以简化编程。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库，并jSqlBox的查询缓存和EntityNet的查询缓存以提高性能(这两种查询缓存是不一样的，jSqlBox的查询缓存是在运行SQL之前判断是否同样的SQL查询已经在缓存里保存了结果，是针对SQL的，而EntityNet的查询缓存用于判断相同的节点遍历查询条件下的查询结果是否已有缓存，是针对节点的)。EntityNet的查询缓存非常占用内存，而且只要是缓存就会有脏数据现象，所以EntityNet的查询缓存默认是关闭的，必须手工用setAllowQueryCache方法为每个EntityNet打开缓存功能。即使打开了查询缓存，在细粒度上对于每一层搜索路径，也可以用setCacheable(false)去禁用查询缓存，如以下语句等同于没有打开缓存功能：  
+net.findNodeMapByEntities(new Path("S+", User.class).setCacheable(false).nextPath("C+", Email.class, "userId"));
 　　  
 对了，可能有人已经注意到，说了这么多例子，在其它ORM工具中常见的什么一对多、多对一、多对多之类的配置在哪里? 答案是：没有。  
 开个玩笑，还是有一些的，如果你打开jSqlBox的单元测试源码，可以看到UserRole类的代码是这样子的:
