@@ -1,6 +1,7 @@
 #### NoSQL查询
 
-jSqlBox中包含了一个名为EntityNet的小模块，专门用来进行对象间的关联查询，它先将关系数据库用普通的SQL查询调入内存中，然后转化为对象间互相关联的图结构，从而可以运用NoSQL式查询方法，在节点间浏览查询。加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要用到EntityNet以及NoSql查询，只有当对象关联关系非常复杂的时候，引入NoSQL查询才会起到比较好的简化编程工作量的效果。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库。　　  
+jSqlBox中包含了一个名为EntityNet的小模块，专门用来进行对象间的关联查询，它先将关系数据库用普通的SQL查询调入内存中，然后转化为对象间互相关联的图结构，从而可以运用NoSQL式查询方法，在节点间浏览查询。  
+
 对于下图的一组关系数据库表格，User与Role是多对多关系，Role与Privilege是多对多关系，UserRole和RolePrivilege是两个中间表，用来连接多对多关系。如果用普通的SQL进行多表关联查询比较麻烦，而用NoSQL式查询则非常简单明了  
   　　  
 ![image](../blob/master/orm.png?raw=true)
@@ -118,10 +119,29 @@ System.out.println("User selected:" + result.get(User.class).size());
 System.out.println("Email selected:" + result.get(Email.class).size());
 ```
 注意上例中的+号表示查询出的结果要放在返回Map中。
+
+NoSql查询示例7 - 开启NoSql查询缓存
+```
+int sampleSize = 30;
+int queyrTimes = 100;
+for (int i = 0; i < sampleSize; i++) {
+    new User().put("id", "usr" + i).put("userName", "user" + i).insert();
+    for (int j = 0; j < sampleSize; j++)
+        new Email().put("id", "email" + i + "_" + j, "userId", "usr" + i).insert();
+}
+EntityNet net = ctx.netLoad(new User(), Email.class);
+net.setAllowQueryCache(true);//开启EntityNet查询缓存
+Map<Class<?>, Set<Node>> result = null;
+for (int i = 0; i < queyrTimes; i++)
+    result = net.findNodeMapByEntities(new Path("S+", User.class).nextPath("C+", Email.class, "userId"));
+}
+System.out.println("user selected2:" + result.get(User.class).size());
+System.out.println("email selected2:" + result.get(Email.class).size());
+```　　  
+加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要滥用NoSql查询，只有当对象关联关系非常复杂的时候，才需要考虑引入NoSQL查询以简化编程。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库，并开启EntityNet的查询缓存以提高性能(jSqlBox的查询缓存和EntityNet的查询缓存是不一样的，jSqlBox的查询缓存是在运行SQL之前判断是否同样的SQL查询已经在缓存里保存了结果，是针对SQL的，而EntityNet的查询缓存用于判断相同的节点遍历查询条件下的查询结果是否已有缓存，是针对节点的)。EntityNet的查询缓存很占用内存，而且只要是缓存就会有脏数据现象，所以EntityNet的查询缓存默认是关闭的，必须手工用setAllowQueryCache方法为每个EntityNet打开缓存功能。
 　　  
-　　  
-对了，可能有人已经注意到，在上面的这些示例中，其它ORM工具中常见的什么一对多，多对多之类配置在哪里? 答案是：没有。  
-开个玩笑，还是有一些的，如果你打开单元测试源码，可以看到UserRole类的代码是这样子的:
+对了，可能有人已经注意到，说了这么多例子，在其它ORM工具中常见的什么一对多、多对一、多对多之类的配置在哪里? 答案是：没有。  
+开个玩笑，还是有一些的，如果你打开jSqlBox的单元测试源码，可以看到UserRole类的代码是这样子的:
 ```
 @Table(name = "userroletb")
 public class UserRole extends ActiveRecord {
@@ -138,6 +158,6 @@ jSqlBox支持动态配置，例如可以在运行期动态地添加或删除实�
 userRole.columnModel("userId").singleFKey("emailtb","id");   
 就建立起了userRole的userId字段和Email的id字段的的外键约束关系了，也就等同于实体间的关联关系了，然后就可以将userRole或userRole.tableModel()作为参数去加载EntityNet了：  
 EntityNet net =  ctx.netLoad(userRole, Email.class);  
-netLoad方法参数和EntityNetHandler的构造参数可以接收实体类、实体实例、TableModel实例作为参数。  
+netLoad方法参数和EntityNetHandler的构造参数允许接收实体类、实体实例、TableModel实例作为参数，用于告诉EntityNet实体间的关联关系。  
 
-用注解方式配置的实体关系是固定的，如果只是想配置实体间的关系，而不想在输出DDL时生成外键约束脚本，可以在注解@SingleFKey或@FKey中设置ddl=false即可，或是每次运行期动态创建一个外键约束，显然第一种方法更方便一点，但第二种方法更显活一点。
+用注解方式配置的实体关系是固定的，如果只是想配置实体间的关系，而不想在输出DDL时真的生成外键约束脚本，可以在注解@SingleFKey或@FKey中设置ddl=false即可，或是实体上不配置外键，而是每次运行期动态创建一个外键约束，显然第一种方法更方便一点，而第二种方法更显活一点。
