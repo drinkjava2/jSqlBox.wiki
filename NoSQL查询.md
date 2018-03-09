@@ -7,7 +7,7 @@ jSqlBox中包含了一个名为EntityNet的小模块，专门用来进行对象�
 ![image](../blob/master/orm.png?raw=true)
   　　  
   　　  
-NoSql查询示例1 一 自动越级查询  
+NoSQL查询示例1 一 自动越级查询  
 查找u1和u2两个用户所具有的权限:  
 ```Java
 EntityNet net = ctx.netLoad(new User(), new Role(), Privilege.class,
@@ -21,7 +21,7 @@ for (Privilege privilege : privileges)
 给定一个起点new Path(User.class)，给定一个终点autoPath(Privilege.class)，EntityNet将自动越级查找出所有关联的终点节点。注意autoPath方法仅适用于查找路径唯一的情况，如果从User到Privilege有多个不同路径通达，就不能应用autoPath方法，而必须写出全路径。  
 　　  
 　　  
-NoSql查询示例2 一 按全路径查询  
+NoSQL查询示例2 一 按全路径查询  
 和上例一样，查找u1和u2两个用户所具有的权限，但这次手工给出搜索全路径：
 ```Java
     EntityNet net = ctx.netLoad(new User(), new Role(), Privilege.class, UserRole.class, RolePrivilege.class);
@@ -40,7 +40,7 @@ NoSql查询示例2 一 按全路径查询
 * Path的nextPath()方法用于定义下一个查找路径。  
 　　  
 　　  
-NoSql查询示例3 一 Java原生方法判断。  
+NoSQL查询示例3 一 Java原生方法判断。  
 用Java原生方法进行节点的判断，可以利用熟悉的Java语言而且支持实体字段的重构。以下示例查询Email "e1"和"e5"所关联的权限:
 ```Java
   @Test
@@ -65,7 +65,7 @@ NoSql查询示例3 一 Java原生方法判断。
 ```
 　　  
 　　  
-NoSql示例4 - 手工加载  
+NoSQL示例4 - 手工加载  
 目前jSqlBox还做不到直接根据Path在数据库中查询，而是需要用netLoad方法进行全表载入之后再查询，这是非常占用资源的，为了提高效率，EntityNet的加载可以手工按SQL查询进行加载，例如下例运行两个SQL，分两次查询数据库并将结果合并成一个EntityNet实例，EntityNet会自动根据数据库的主键、外键值将这些记录拼成内存中的图结构：
 ```Java
 List<Map<String, Object>> mapList1 = ctx.nQuery(new EntitySqlMapListHandler(User.class, Address.class),
@@ -85,7 +85,7 @@ List<Map<String, Object>> mapList1 = ctx.nQuery(new EntitySqlMapListHandler(User
 netCreate和netJoinList方法接收一个List<Map<String, Object>>类型的参数，用来转化为EntityNet实例。对于并非从数据库查询来的List<Map<String, Object>>类型的数据集也可样接受，但后者必须额外在方法参数里提供实体类、实体或TableModel实例作为配置参数。
 　  
 　　  
-NoSql查询示例5 一 树结构的查询  
+NoSQL查询示例5 一 树结构的查询  
 对于Adjacency List模式存储的树结构数据表，利用NoSQL查询非常方便，例如如下数据库表格：  
 ![image](../blob/master/tree.png?raw=true)  
 查询B节点和D节点的所有子节点(含B和D节点本身)：
@@ -110,7 +110,7 @@ NoSql查询示例5 一 树结构的查询
 对于海量数据的大树，用netLoad方法调入全表到内存再用NoSQL方法查询是不现实的，这时可利用数据库的递归查询功能将一棵子树查找到内存中再用NoSQL方法查询。如果数据库不支持递归或有性能问题，也可参照本人发明的无限深度树第二种存储方案（见http://drinkjava2.iteye.com/blog/2353983 ），可以仅用一条SQL高效查询出所需要的子树调入内存中。  
 　　  
 　　  
-NoSql查询示例6 - 返回不同的类型  
+NoSQL查询示例6 - 返回不同的类型  
 见下例，使用findEntityMap方法，可以一次查询出不同类型的实例返回，放在一个Map结构中，键为类的类型。
 ```
 EntityNet net = ctx.netLoad(new User(), new Email());
@@ -121,7 +121,7 @@ System.out.println("Email selected:" + result.get(Email.class).size());
 ```
 注意上例中的+号表示查询出的结果要放在返回Map中。
 
-NoSql查询示例7 - 开启EntityNet查询缓存  
+NoSQL查询示例7 - 开启EntityNet查询缓存  
 ```
 int sampleSize = 30;
 int queyrTimes = 100;
@@ -139,7 +139,7 @@ for (int i = 0; i < queyrTimes; i++)
 System.out.println("user selected2:" + result.get(User.class).size());
 System.out.println("email selected2:" + result.get(Email.class).size());
 ```
-加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要滥用NoSql查询，只有当对象关联关系非常复杂的时候，才需要考虑引入NoSQL查询以简化编程。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库，并开启jSqlBox的查询缓存或EntityNet的查询缓存以提高性能(这两种查询缓存是不一样的，jSqlBox的查询缓存是在运行SQL之前判断是否同样的SQL查询已经在缓存里保存了结果，是针对SQL的，而EntityNet的查询缓存用于判断相同的节点遍历查询条件下的查询结果是否已有缓存，是针对节点的)。EntityNet的查询缓存非常占用内存，而且只要是缓存就会有脏数据现象，所以EntityNet的查询缓存默认是关闭的，必须手工用setAllowQueryCache方法为每个EntityNet打开缓存功能。即使打开了查询缓存，在细粒度上对于每一层搜索路径，也可以用setCacheable(false)去禁用查询缓存，如以下语句等同于没有打开缓存功能：  
+加载数据库内容并在内存中构造一个EntityNet是一个比较耗资源的工作，如果能够用普通SQL查询解决的问题，尽量不要滥用NoSQL查询，只有当对象关联关系非常复杂的时候，才需要考虑引入NoSQL查询以简化编程。对于经常用到的EntityNet，可以考虑将其作为全局缓存以避免频繁读取数据库，并开启jSqlBox的查询缓存或EntityNet的查询缓存以提高性能(这两种查询缓存是不一样的，jSqlBox的查询缓存是在运行SQL之前判断是否同样的SQL查询已经在缓存里保存了结果，是针对SQL的，而EntityNet的查询缓存用于判断相同的节点遍历查询条件下的查询结果是否已有缓存，是针对节点的)。EntityNet的查询缓存非常占用内存，而且只要是缓存就会有脏数据现象，所以EntityNet的查询缓存默认是关闭的，必须手工用setAllowQueryCache方法为每个EntityNet打开缓存功能。即使打开了查询缓存，在细粒度上对于每一层搜索路径，也可以用setCacheable(false)去禁用查询缓存，如以下语句等同于没有打开缓存功能：  
 net.findNodeMapByEntities(new Path("S+", User.class).setCacheable(false).nextPath("C+", Email.class, "userId"));
 　　  
 　　  
