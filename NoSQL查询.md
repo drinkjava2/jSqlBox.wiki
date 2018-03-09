@@ -158,7 +158,7 @@ public class UserRole extends ActiveRecord {
 ```
 看到@SingleFKey注解没有? 这个就是多对一配置了(还有一个FKey注解也是干同样的事，但是功能更强，支持复合外键)，表示UserRole的userId字段有一个数据库外键，参考usertb数据库表的id主键字段。外键就是关系，这是为什么关系数据库被称为关系数据库，关系数据库只存在"多对一"这种唯一的关联，所以jSqlBox中没有什么多对多、一对多的配置，而是完全借用了数据库的主键、外键配置。jSqlBox支持复合主键和复合外键(配置方法详见jDialects项目)。
 
-jSqlBox支持动态配置，例如可以在运行期动态地添加或删除实体的外键约束配置(每个实体实例的配置都是实本类的配置的副本，只要不调用toCreateDDL方法生成脚本并执行，对实际数据库没影响)，也就是等同于创建/删除对象间的关联，然后就可以用NoSQL方式查询了，例如，如果在运行期调用如下语句：  
+jSqlBox支持动态配置，例如可以在运行期动态地添加或删除实体的外键约束配置(每个实体实例的配置都是实体类的配置的副本，只要不调用toCreateDDL方法生成脚本并执行，对实际数据库没影响)，也就是等同于创建/删除对象间的关联，然后就可以用NoSQL方式查询了，例如，如果在运行期调用如下语句：  
 userRole.columnModel("userId").singleFKey("emailtb","id");   
 就建立起了userRole的userId字段和Email的id字段的的外键约束关系了，也就等同于实体间的关联关系了，然后就可以将userRole或userRole.tableModel()作为参数去加载EntityNet了：  
 EntityNet net =  ctx.netLoad(userRole, Email.class);  
