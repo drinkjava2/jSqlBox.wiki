@@ -17,13 +17,14 @@ SqlBoxContextConfig对象有以下配置方法:
 * setTemplateEngine(SqlTemplateEngine);//设定SqlBoxContext的模板引擎，详见“模板配置”一节  
 * setDialect(Dialect dialect);//手工指定SqlBoxContext的数据库方言，而不是由jSqlBox自动根据DataSource来判断方言类型  
 
-利用传入一个SqlBoxContextConfig实例参数进行配置，是正常的做法，但是SqlBoxContext还提供了以下快捷方法，用于快速配置，只要在new SlqBoxContext()或new SlqBoxContext(DataSource)方法之前调用以下静态方法，也可以达到配置目的:
-setGlobalDialect(Dialect);  
-setGlobalSqlBoxContext(SqlBoxContext);  
-setGlobalAllowShowSql(Boolean);  
-setGlobalBatchSize(Integer);  
-setGlobalConnectionManager(ConnectionManager);  
-setGlobalLogger(DbProLogger);  
-setGlobalResultSetHandlers(List<ResultSetHandler>);  
-setGlobalTemplateEngine(SqlTemplateEngine);  
-这些方法告诉SqlBoxContext，如果没有SqlBoxContextConfig实例参数传入的话，默认的各个配置参数是什么。所有方法都是以“setGlobal”开头，表示它是一个全局开关方法，会影响到整个项目的默认配置，所以使用时要慎重，通常只在程序开始时运行一次，设定好各个默认参数。
+利用传入一个SqlBoxContextConfig实例参数进行配置，是正常的做法，但是SqlBoxContext还提供了以下快捷方法，用于快速配置，只要在new SlqBoxContext()或new SlqBoxContext(DataSource)方法之前调用以下静态方法，也可以达到配置目的:  
+* setGlobalDialect(Dialect);  
+* setGlobalAllowShowSql(Boolean);  
+* setGlobalBatchSize(Integer);  
+* setGlobalConnectionManager(ConnectionManager);  
+* setGlobalLogger(DbProLogger);  
+* setGlobalHandlers(List<ResultSetHandler>);  
+* setGlobalTemplateEngine(SqlTemplateEngine);  
+这些方法告诉SqlBoxContext，如果没有SqlBoxContextConfig实例参数传入的话，默认的各个配置参数是什么。所有方法都是以“setGlobal”开头，表示它是一个全局开关方法，会影响到整个项目的默认配置，所以使用时要慎重，通常只在程序开始时运行一次，设定好各个默认参数。  
+
+SqlBoxContextConfig中还有一个特殊的public静态方法setGlobalSqlBoxContext(SqlBoxContext)，表示设定整个项目的默认全局SqlBoxContext实例，通常用于ActiveRecord类来使用，例如“new User().insert();”这种用法，如果User类没有配置自己的SqlBoxContext的话(详见“固定和动态配置”一节），它就是调用了默认全局SqlBoxContext实例来进行数据库存取操作。
