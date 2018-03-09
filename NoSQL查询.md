@@ -162,6 +162,6 @@ jSqlBox支持动态配置，例如可以在运行期动态地添加或删除实�
 userRole.columnModel("userId").singleFKey("emailtb","id");   
 就建立起了userRole的userId字段和Email的id字段的的外键约束关系了，也就等同于实体间的关联关系了，然后就可以将userRole或userRole.tableModel()作为参数去加载EntityNet了：  
 EntityNet net =  ctx.netLoad(userRole, Email.class);  
-netLoad方法参数和EntityNetHandler的构造参数允许接收实体类、实体实例、TableModel实例作为参数，用于告诉EntityNet实体间的关联关系。  
+netLoad方法参数和EntityNetHandler的构造参数允许接收实体类、实体实例、TableModel实例作为参数，用于告诉EntityNet实体间的关联关系。EntityNet一旦被创建好了，就与jSqlBox没有关系了，它是一个内存中的独立的图结构对象，有自已的一套查询、修改方法。  
 
 用注解方式配置的实体关系是固定的，如果只是想配置实体间的关系，而不想在输出DDL时真的生成外键约束脚本，可以在注解@SingleFKey或@FKey中设置ddl=false即可，或是实体上不配置外键，而是每次运行期动态创建一个外键约束，显然第一种方法更方便一点，而第二种方法更显活一点。
