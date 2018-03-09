@@ -98,9 +98,9 @@ List<User> users = user.selectUsersByText("Tom", "China");
 这纯粹是个试验大于实用的黑科技了，如果说多行文本支持配置还比较麻烦的话，这个甚至不能保证能运行了。不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不一定在所有的Java环境下都能编译通过(仅在Tomcat/WebLogic上测试过)。生成的user实例是AbstractUser的一个子类，而不是一个代理类。 
 　　  
 　　  
-SqlMapper风格之四: 接口类实例化(正在考虑中)
+SqlMapper风格之四: 接口类实例化(正在开发中)
 ```
-public interface UserDao{ 
+public interface UserMapper{ 
 public List<User> selectUsersByText(String name, String address);
 	/*-
 	   select u.** 
@@ -110,7 +110,7 @@ public List<User> selectUsersByText(String name, String address);
 	         u.name=? and address=?
 	 */
 //主程序中：
-UserDao userDao= ActiveRecord.create(UserDao.class);
-List<User> users= userDao.selectUsersByText("Tom", "China");
+UserMapper userMappper= ctx.create(UserMapper.class);
+List<User> users= userMappper.selectUsersByText("Tom", "China");
 ```
-这个功能在jSqlBox中未实现，从技术角度来说没有问题，Spring和MyBatis早已实现，而且不需要用到黑科技，只需要用Java的动态代理即可。但对于我来说，不是太喜欢，视将来是否有用户需要再考虑实现它。这种写法的唯一优点就是省略了方法体 "return guess(参数);",  少打了几个字，带来的问题却不少，它打破了"ActiveRecord"与"SqlMapper"合体的理念，当遇到复杂的映射时，注解配置或XML配置都有隔靴搔痒之嫌，最简单的办法就是赤膊上阵，在方法体里自已动手装配对象，代码能解决的问题，没必要用配置来解决，但问题是接口是不支持方法体的，与其如此，还不如从一开始，就配置在实体类的方法上。
+这个功能正在开发中，在jSqlBox下次更新时将提供，从技术角度来说没有问题，Spring和MyBatis早已实现，而且不需要用到黑科技，只需要用到Java的动态代理。这种方式适合于运行简单的SQL查询，或仅仅用来返回SQL文本本身或PreparedSQL对象。因为jSqlBox的注解和Handler类很少，应付不了复杂的映射，不象MyBatis一样可以用XML配置，当映射复杂时，最简单的办法就是在方法体里自已动手装配对象，而接口是不能有方法体的。
