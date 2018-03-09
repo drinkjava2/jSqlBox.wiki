@@ -81,7 +81,7 @@ List<Map<String, Object>> mapList1 = ctx.nQuery(new EntitySqlMapListHandler(User
  ctx.netJoinList(net, mapList2);
  Assert.assertEquals(15, net.size());
 ```
-上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。（目前正在考虑开发两个##号这种写法，表示只加载主、外键字段）
+上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。（目前正在考虑开发两个#号“u.##”这种写法，表示只加载主、外键字段）
 netCreate和netJoinList方法接收一个List<Map<String, Object>>类型的参数，用来转化为EntityNet实例。对于并非从数据库查询来的List<Map<String, Object>>类型的数据库也可样接受，但后者必须额外在方法参数里提供实体类、实体或TableModel实例作为配置参数。
 　  
 　　  
