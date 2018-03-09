@@ -15,7 +15,7 @@ tXxxx()系列方法，利用模板来写SQL，参数放在Map里传入:
     params.put("u", tom);
     ctx.tExecute(params, "delete from users where name=#{u.name} or address=#{u.address}");
 ```
-jSqlBox自带的模板引擎比较简单，没有复杂的语法支持，缺省的模型引擎采用“#{变量名}”或“:变量名”作为占位符，并可以混用，运行时简单地将占位符所在的位置解析为问号。jSqlBox可以配置采用不同的模型引擎,详见右侧"模板配置"菜单链接。 在demo目录下有一个名为jsqlbox-beetlsql的演示项目，演示了jSqlBox利用BeetlSql来作为自已的模板引擎。  
+jSqlBox自带的模板引擎比较简单，没有什么语法支持，缺省的模型引擎采用“#{变量名}”或“:变量名”作为占位符，并可以混用，运行时简单地将占位符所在的位置解析为问号。jSqlBox可以配置采用不同的模型引擎,详见右侧"模板配置"菜单链接。 在demo目录下有一个名为jsqlbox-beetlsql的演示项目，演示了jSqlBox利用BeetlSql来作为自已的模板引擎。  
 
 示例中的模板SQL是直接写在方法体里，实际项目开发时也可以存在某个文本文件中，然用在方法体里用getSQL(sqlId)之类的静态方法调用，或是由模板引擎来决定查找方式。
 
