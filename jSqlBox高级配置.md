@@ -19,7 +19,7 @@ SqlBoxContextConfig对象有以下配置方法:
 * setDialect(Dialect dialect);//手工指定SqlBoxContext的数据库方言，而不是由jSqlBox自动根据DataSource来判断方言类型  
 　　  
 　　  
-利用传入一个SqlBoxContextConfig实例参数进行配置，是正常的做法，但是SqlBoxContext还提供了以下快捷方法，用于快速配置，只要在new SlqBoxContext()或new SlqBoxContext(DataSource)方法之前调用以下静态方法，也可以达到配置目的:  
+: 利用传入一个SqlBoxContextConfig实例参数进行配置，是正常的做法，但是SqlBoxContext还提供了以下快捷方法，用于快速配置，只要在new SlqBoxContext()或new SlqBoxContext(DataSource)方法之前调用以下静态方法，也可以达到配置目的:  
 * setGlobalDialect(Dialect);  
 * setGlobalAllowShowSql(Boolean);  
 * setGlobalBatchSize(Integer);  
