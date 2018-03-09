@@ -1,4 +1,4 @@
-jSqlBox中的Handler类等同与其它持久层工具中的Interceptor，因为它可以在SQL的执行前后对SQL文本及查询结果进行变换，从而实现一些特殊目的，如日志输出、结果集装配等， 在jSqlBox中，Handler类是可以直接作为一个参数放在方法里参与查询的，这是从DbUtils的QueryRunner开始就有的一种查询方式，算是DbUtils的一个小亮点，如：
+jSqlBox中的Handler类类似与其它持久层工具中的Interceptor，因为它可以在SQL的执行前后对SQL文本及查询结果进行变换，从而实现一些特殊目的，如日志输出、结果集装配等， 在jSqlBox中，Handler类是可以直接作为一个参数放在方法里参与查询的，这是从DbUtils的QueryRunner开始就有的一种查询方式，算是DbUtils的一个小亮点，如：
 ```
 List<Map<String, Object>> result = 
   ctx.query("select u.* from DemoUser u where u.age>?", new MapListHandler(),0);
@@ -47,7 +47,7 @@ SqlBoxContext ctx=new SqlBoxContext(ds, config);
 全局Handler影响的范围比较大，所以如果没有特殊原因，一般不建议配置全局Handler。  
 
 用法2：线程局部变量Handler
-利用线程局部变量，可以随时给任何jSqlBox的SQL相关方法硬插入一组Handler类，而无需要作为方法体的参数传入，如下例用法：
+利用线程局部变量，可以随时给任何jSqlBox的SQL相关方法强行添加一组Handler类，而无需作为方法体的参数传入，如下例用法：
 ```
 ctx.getThreadedSqlInterceptors().add(new PaginHandler(1, 5));
 ctx.getThreadedSqlInterceptors().add(new PrintSqlHandler());
