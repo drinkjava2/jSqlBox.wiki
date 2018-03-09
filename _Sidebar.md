@@ -27,9 +27,9 @@
   *  [[固定和动态配置|固定和动态配置]]
   *  [[多数据源|多数据源]]
 * 示例项目
-  *  [[jBooox|(../tree/master/demo/jbooox)]]
-  *  [[jSqlBox-Spring|(../tree/master/demo/jsqlbox-spring)]]
-  *  [[jSqlBox-BeetlSql|(../tree/master/demo/jsqlbox-beetlsql)]]
+  *  [jBooox](../tree/master/demo/jbooox)
+  *  [jSqlBox-Spring](../tree/master/demo/jsqlbox-spring)
+  *  [jSqlBox-BeetlSql](../tree/master/demo/jsqlbox-beetlsql)
 * [[版本发布记录|版本发布记录]]
 * [[Motivation|Motivation]]
 * [[Getting Started|GettingStarted]]
