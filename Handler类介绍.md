@@ -36,7 +36,7 @@ EntitySqlMapListHandler：这个用于处理"select u.** from ..." 这种非标S
 EntityListHandler： 这个用于处理"select u.** from ..." 这种非标SQL, 并将查询结果装配成一个List\<Entity\>结构。  
 EntityNetHandler：  这个用于处理"select u.** from ..." 这种非标SQL, 并将查询结果装配成一个EntityNet。  
  
-Handler类还有两种特殊的用法:  
+Handler类还有两种特殊的用法:    
 用法1： 配置成全局Handler
 在SqlBoxContext构造时，可以设定一组Handler类，这组Handler类将会在所有SQL执行时被调用，所以被称为全局Handler:
 ```
@@ -49,7 +49,7 @@ SqlBoxContext ctx=new SqlBoxContext(ds, config);
 则所有SQL执行时都将打印SQL输出，并开启了查询缓存。  
 全局Handler影响的范围比较大，所以如果没有特殊原因，一般不建议配置全局Handler。  
 
-用法2：线程局部变量Handler
+用法2：线程局部变量Handler  
 利用线程局部变量，可以随时给任何jSqlBox的SQL相关方法强行添加一组Handler类，而无需作为方法体的参数传入，如下例用法可以强行加入分页和打印SQL：
 ```
 ctx.getThreadedSqlInterceptors().add(new PaginHandler(1, 5));
