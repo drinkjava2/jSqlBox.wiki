@@ -110,7 +110,7 @@ AbstractUser user = ActiveRecord.create(AbstractUser.class);
 user.ctx().nUpdate(user.updateUserPreparedSQL("Tom", "China"));
 List<AbstractUser> users = user.selectUsersByText("Tom", "China");
 ```
-这更是个尝试大于实用性的黑科技了，如果说多行文本支持还比较麻烦的话，这个甚至不能保证可以运行了，不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不一定能在所有的Java环境下都能运行(仅在Eclipse开发环境/Tomcat/WebLogic下测试通过)，用ActiveRecord.create(Class)方法或ActiveRecord.create(SqlBoxContext, Class)方法创建抽象类实例，后一种方法注入一个SqlBoxContext到生成的抽象类实例中(以支持多数据源)。
+这更是个试验性质大于实用性的黑科技了，如果说多行文本支持还比较麻烦的话，这个甚至不能保证可以运行了，不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不一定能在所有的Java环境下都能运行(仅在Eclipse开发环境/Tomcat/WebLogic下测试通过)，用ActiveRecord.create(Class)方法或ActiveRecord.create(SqlBoxContext, Class)方法创建抽象类实例，后一种方法注入一个SqlBoxContext到生成的抽象类实例中(以支持多数据源)。
 这种方式的优点是省略了方法体，少打了几个字，生成的实例是抽象类的子类，抽象方法可以随时转为实际方法，缺点是使用了有兼容问题的黑科技。   
 　　  
 　　  
