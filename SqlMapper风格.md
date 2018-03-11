@@ -80,7 +80,7 @@ guessSQL()方法也是ActiverRecord类提供的，用来获取当前方法的SQL
 　　  
 SqlMapper风格之三: 抽象类实例化
 ```
-public abstract class AbstractUser extends User{//这里User是ActiverRecord子类 
+public abstract class AbstractUser extends User{//这里User是ActiverRecord子类
 
   public abstract List<User> selectUsersByText(String name, String address);
 	/*-
@@ -95,10 +95,10 @@ public abstract class AbstractUser extends User{//这里User是ActiverRecord子�
 AbstractUser user = ActiveRecord.create(AbstractUser.class);
 List<User> users = user.selectUsersByText("Tom", "China");
 ```
-这纯粹是个试验大于实用的黑科技了，如果说多行文本支持配置还比较麻烦的话，这个甚至不能保证能运行了。不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不一定在所有的Java环境下都能编译通过(仅在Tomcat/WebLogic上测试过)。生成的user实例是AbstractUser的一个子类，而不是一个代理类。 
+这纯粹是个试验大于实用的黑科技了，如果说多行文本支持还比较麻烦的话，这个甚至不能保证能运行了。不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不一定在所有的Java环境下都能编译通过(仅在Eclipse/Maven/Tomcat/WebLogic环境下测试通过)。生成的user实例是AbstractUser的一个子类，而不是一个代理类。这种方式的优点是省略了方法体，少打了几个字，缺点是使用了黑科技。   
 　　  
 　　  
-SqlMapper风格之四: 接口类实例化(正在开发中)
+SqlMapper风格之四: 接口类实例化(正在考虑中)
 ```
 public interface UserMapper{ 
 public List<User> selectUsersByText(String name, String address);
@@ -113,4 +113,4 @@ public List<User> selectUsersByText(String name, String address);
 UserMapper userMappper= ctx.create(UserMapper.class);
 List<User> users= userMappper.selectUsersByText("Tom", "China");
 ```
-这个功能正在开发中，在jSqlBox下次更新时将提供，从技术角度来说没有问题，Spring和MyBatis早已实现，而且不需要用到黑科技，只需要用到Java的动态代理。这种方式适合于运行简单的SQL查询，或仅仅用来返回SQL文本本身或PreparedSQL对象。因为jSqlBox的注解和Handler类很少，guess方法应付不了复杂的映射，不象MyBatis一样可以用XML配置，当映射复杂时，最简单的办法是在方法体里自已动手装配对象，而接口是不能有方法体的。
+这个功能正在考虑是否要添加，从技术角度来说没有问题，MyBatis早已实现，而且不需要用到什么黑科技，只需要Java动态代理。但是这种方式个人不是太喜欢，因为它打破了ActiverRecord和SqlMapper合体模式，虽然省略了方法体，少打了几个字，但是当遇到复杂的映射时，光用注解是解决不了问题的，不象MyBatis一样可以用XML配置来解决复杂问题，当映射复杂时，在jSqlBox中的解决方法很简单：在方法体里自已动手查询、装配对象，而接口是不能有方法体的，只有类和抽象类才允许方法体(先不谈Java8)。
