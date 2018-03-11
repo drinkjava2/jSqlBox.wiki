@@ -129,4 +129,4 @@ public List<User> selectUsersByText(String name, String address);
 UserMapper userMappper= ctx.create(UserMapper.class);
 List<User> users= userMappper.selectUsersByText("Tom", "China");
 ```
-这个目前还在考虑是否要添加，从技术角度来说没有问题，MyBatis早已实现，而且不需要用到什么黑科技，只需要Java动态代理。但是这种方式个人不是太喜欢，因为它打破了ActiverRecord和SqlMapper合体模式，虽然省略了方法体，少打了几个字，但是当遇到复杂的映射时，光用注解是解决不了问题的，不象MyBatis一样可以用XML配置来解决复杂问题，当映射复杂时，jSqlBox推荐在方法体里自已动手查询、装配对象，而接口是不能有方法体的，只有类和抽象类才允许方法体(先不谈Java8)。
+这个目前还在考虑是否要添加，从技术角度来说没有问题，MyBatis早已实现，而且不需要用到什么黑科技，只需要Java动态代理。但是这种方式个人不是太喜欢，因为它打破了ActiverRecord和SqlMapper合体模式，虽然省略了方法体，少打了几个字，但是当遇到复杂的映射时，光用注解是解决不了问题的，不象MyBatis一样可以用XML配置来解决复杂问题，当映射复杂时，jSqlBox推荐在方法体里自已动手查询、装配对象(例如利用NoSql查询)，而接口是不能有方法体的，只有类和抽象类才允许方法体(先不谈Java8)。
