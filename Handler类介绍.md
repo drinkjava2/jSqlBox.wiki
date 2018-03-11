@@ -25,8 +25,9 @@ PrintSqlHandler：这是一个调试Handler，用于打印SQL,通常用于开发
 Wrap：这是一个包装类，作用是将不同的Handler打包在一起，这样一个方法里就可以塞进多个Handler了, 使用示例如下:  
 ```
 List<DemoUser> result = ctx.nQuery(new Wrap(new EntityListHandler(DemoUser.class),
-  new PaginHandler(1, 5), new PrintSqlHandler()), "select u.** from DemoUser u where u.age>?", 0);
+  new PaginHandler(1, 5), PrintSqlHandler.class), "select u.** from DemoUser u where u.age>?", 0);
 ```
+Wrap构造函数也允许接收类作为参数，如上例中的PrintSqlHandler.class。
 　　  
 3. jSqlBox在继承jDbPro的基础上，又添加了如下Handler类：  
 PaginHandler：这是一个分页Handler，使用示例见上，用于将普通SQL转化为分页SQL，其内部调用了jDialects的分页函数。  
