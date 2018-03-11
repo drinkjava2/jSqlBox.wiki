@@ -61,7 +61,7 @@ for (Privilege privilege : privileges)
 ``` 
 
 #### NoSQL示例4 - 手工加载  
-目前jSqlBox还做不到直接根据Path在数据库中查询，而是需要用netLoad方法进行全表载入之后再查询，这是非常占用资源的，为了提高效率，EntityNet的加载可以手工按SQL查询进行加载，例如下例运行两个SQL，分两次查询数据库并将结果合并成一个EntityNet实例，EntityNet会自动根据数据库的主键、外键值将这些记录拼成内存中的图结构：
+目前jSqlBox还做不到直接根据Path在数据库中查询，而是需要用netLoad方法进行全表载入之后再查询，这是非常占用资源的，为了提高效率，EntityNet的加载可以手工按SQL查询进行按需加载。SQL可以是多表关联查询，也可以一个表一个表地加载，例如下例运行两个SQL，分两次查询数据库并将结果合并成一个EntityNet实例，EntityNet会自动根据数据库的主键、外键值将这些记录拼成内存中的图结构：
 ```Java
 List<Map<String, Object>> mapList1 = ctx.nQuery(new EntitySqlMapListHandler(User.class, Address.class),
 	 "select u.**, a.** from usertb u, addresstb a where a.userId=u.id");
@@ -76,7 +76,7 @@ List<Map<String, Object>> mapList1 = ctx.nQuery(new EntitySqlMapListHandler(User
  ctx.netJoinList(net, mapList2);
  Assert.assertEquals(15, net.size());
 ```
-上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。（目前正在考虑开发两个#号如“u.##”这种写法，表示只加载主、外键字段），如果不使用两个星号这种非标字符，也可以手工写这样的SQL: "select u.id as u_id, u.name as u_name ..."，效果是一样的，用手写可以控制哪些字段加载，哪些不加载，只不过要打很多字，麻烦了一点。  
+上例中两个星号这种写法是jSqlBox项目中唯一打破标准SQL写法的地方，它表示查询User对象所有非transient属性所对应的数据库表字段。如果不使用两个星号这种非标字符，也可以手工写这样的SQL: "select u.id as u_id, u.name as u_name ..."，效果是一样的，用手写可以精准控制哪些字段加载，哪些不加载，只不过要打很多字，麻烦了一点。  
 netCreate和netJoinList方法接收一个List<Map<String, Object>>类型的参数，用来转化为EntityNet实例。对于并非从数据库查询来的List<Map<String, Object>>类型的数据集也可样接受，但后者必须额外在方法参数里提供实体类、实体或TableModel实例作为配置参数。  
 
 #### NoSQL查询示例5 一 树结构的查询  
@@ -101,7 +101,7 @@ netCreate和netJoinList方法接收一个List<Map<String, Object>>类型的参�
       System.out.print(node.getId() + " ");
     输出: B H A D 
 ```
-对于海量数据的大树，用netLoad方法调入全表到内存再用NoSQL方法查询是不现实的，这时可利用数据库的递归查询功能将一棵子树查找到内存中再用NoSQL方法查询。如果数据库不支持递归或有性能问题，也可采用本人发明的无限深度树存储方案（见http://drinkjava2.iteye.com/blog/2353983 ），可以仅用一条SQL高效查询出所需要的子树调入内存中。  
+对于海量数据的大树，用netLoad方法调入全表到内存再用NoSQL方法查询是不现实的，这时可利用数据库的递归查询功能将几棵子树查找到内存中再用NoSQL方法查询。如果数据库不支持递归或有性能问题，可考虑采用本人发明的无限深度树存储方案[见这里]（https://my.oschina.net/drinkjava2/blog/828781），可以仅用一条SQL高效查询出所需要的子树调入内存中。  
 
 #### NoSQL查询示例6 - 返回不同的类型  
 见下例，使用findEntityMap方法，可以一次查询出不同类型的实例返回，放在一个Map结构中，键为类的类型。
