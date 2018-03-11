@@ -1,6 +1,6 @@
 #### SQL写法: SqlMapper风格 
 
-与MyBatis等工具将@SQL注解放在接口的抽象方法上不同，在jSqlBox中，SqlMapper是与ActiveRecord合体的，只能在ActiveRecord的子类（或抽象子类）上实现SqlMapper配置，这种做法可以将继承来的简单的CRUD方法、SqlMapper方法和其它业务方法统一到同一个实体类上去。
+与MyBatis等工具将@SQL注解放在接口的抽象方法上不同，在jSqlBox中，SqlMapper是与ActiveRecord合体的，只能在ActiveRecord的子类（或抽象子类）上实现SqlMapper配置，这种做法可以将继承来的简单的CRUD方法、SqlMapper方法和其它业务方法统一到同一个实体类上去，便于实现传说中的充血模型。
 ```
 public class User extends ActiveRecord{
   //getters &setters
