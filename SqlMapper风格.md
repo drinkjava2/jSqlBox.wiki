@@ -19,10 +19,8 @@ List<Map<String, Object>> users = new User().selectUsers("Tom", "China");
 　　  
 SqlMapper风格之二: 使用Java多行文本
 ```
-public class User extends ActiveRecord{
- //getters &setters
-
- public List<User> selectUsersByText2(String name, String address) {
+public class User extends ActiveRecord{ 
+ public List<User> selectUsers(String name, String address) {
     return guess(name, address);
  }
 	/*-
@@ -32,15 +30,25 @@ public class User extends ActiveRecord{
 	      where 
 	         u.name=? and address=?
 	 */
+
+  public PreparedSQL updateUserPreSql(String name, String address) {
+     return this.guessPreparedSQL(name, address);
+  };
+	/*- 
+	 update users 
+	      set name=?, address=?
+	*/
 }
 //主程序中：
-List<User> users2 = new User().selectUsersByText2("Tom", "China");
+List<User> user = new User().selectUsers("Tom", "China");
+user.ctx().nUpdate(user.updateAllUserPreSql("Tom", "China"));
 ```
 上例中如果不用guess方法，也可以手工执行SQL并返回结果，如用下行来代替效果是一样的：  
-return ctx().nQuery(new EntityListHandler(User.class), guessSQL(), name, address);  
-上例中的ctx()方法是ActiverRecord类提供的，返回当前的SqlBoxContext实例。  
-guessSQL()方法也是ActiverRecord类提供的，用来获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql的为准。
-
+  return this.ctx().nQuery(new EntityListHandler(User.class), guessSQL(), name, address);  
+ctx方法是ActiveRecord自带的，用来获取当前ActiveRecord的SqlBoxContext实例。  
+guessSQ方法可以用来获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql中的为准，这个方法返回的仅仅是一个字符串文本，不包含参数。当然也可以利用它来放一些非SQL的多行文本如XML等。  
+guessPreparedSQL方法可以用来获回一个将当前方法的SQL文本、参数、Handler类打包好的PreparedSQL对象。
+　　  
 利用Java的/*- */注释来实现多行文本支持，是个黑科技，详细介始请见[这里](https://my.oschina.net/drinkjava2/blog/1611028)，优点是可以利用IDE快速定位到SQL文本。 缺点是需要将Java实体类源码放在Resources目录而不是src目录，并在Maven的<build><plugins>节点中添加如下配置:
 ```
      <plugin>
@@ -75,7 +83,7 @@ guessSQL()方法也是ActiverRecord类提供的，用来获取当前方法的SQL
         </executions>
       </plugin> 
 ```
-以上只是针对Maven+Eclipse开发环境，如果使用Gradle或其它开发环境的，请自行想办法配置。  
+以上只是针对Maven+Eclipse开发环境，如果使用Gradle或其它开发环境的，请自行想办法配置，如果配置不出来，就用笨办法，在源码目录和Resources目录下各放一个实体类源程序。
 　　  
 　　  
 SqlMapper风格之三: 抽象类实例化
