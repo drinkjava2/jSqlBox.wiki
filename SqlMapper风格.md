@@ -46,7 +46,7 @@ user.ctx().nUpdate(user.updateAllUserPreSql("Tom", "China"));
 上例中如果不用guess方法，也可以手工执行SQL并返回结果，如用下行来代替效果是一样的：  
   return this.ctx().nQuery(new EntityListHandler(User.class), guessSQL(), name, address);  
 ctx方法是ActiveRecord自带的，用来获取当前ActiveRecord的SqlBoxContext实例。  
-guessSQ方法可以用来获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql中的为准，这个方法返回的仅仅是一个字符串文本，不包含参数。当然也可以利用它来放一些非SQL的多行文本如XML等。  
+guessSQL方法可以用来获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql中的为准，这个方法返回的仅仅是一个字符串文本，不包含参数。当然也可以利用它来放一些非SQL的多行文本如XML等。  
 guessPreparedSQL方法可以用来获回一个将当前方法的SQL文本、参数、Handler类打包好的PreparedSQL对象。
 　　  
 利用Java的/*- */注释来实现多行文本支持，是个黑科技，详细介始请见[这里](https://my.oschina.net/drinkjava2/blog/1611028)，优点是可以利用IDE快速定位到SQL文本。 缺点是需要将Java实体类源码放在Resources目录而不是src目录，并在Maven的<build><plugins>节点中添加如下配置:
