@@ -11,4 +11,4 @@ DataMapper风格类似Hibernate的session.save(pojo)这种写法，POJO类本身
 ```
 SqlBoxContext是无会话(Sessionless)的轻量级对象，实体Bean总是无状态的，不分什么VO、PO、DTO之类的，从View层传来的Form Bean可以直接用insert方法存到数据库，从数据库load出来的实体bean可以直接传递到view层。  
 
-DataMapper风格的缺点是只能进行针对单个记录进行CRUD操作。
+DataMapper风格的缺点是只能针对单个记录进行CRUD操作。
