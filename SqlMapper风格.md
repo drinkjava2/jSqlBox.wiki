@@ -47,7 +47,7 @@ user.ctx().nUpdate(user.updateAllUserPreSql("Tom", "China"));
   return this.ctx().nQuery(new EntityListHandler(User.class), guessSQL(), name, address);  
 ctx方法是ActiveRecord自带的，用来获取当前ActiveRecord的SqlBoxContext实例。  
 guessSQL方法可以用来获取当前方法的SQL文本，可以是@Sql注解中的或多行文本中的，如果两个都有，以@Sql中的为准，这个方法返回的仅仅是一个字符串文本，不包含参数。当然也可以利用它来放一些非SQL的多行文本如XML等。  
-guessPreparedSQL方法可以用来获回一个将当前方法的SQL文本、参数、Handler类打包好的PreparedSQL对象。
+guessPreparedSQL方法用来返回一个将当前方法的SQL文本、参数、Handler类打包好的PreparedSQL对象。
 　　  
 利用Java的/*- */注释来实现多行文本支持，是个黑科技，详细介始请见[这里](https://my.oschina.net/drinkjava2/blog/1611028)，优点是可以利用IDE快速定位到SQL文本。 缺点是需要将Java实体类源码放在Resources目录而不是src目录，并在Maven的<build><plugins>节点中添加如下配置:
 ```
@@ -110,7 +110,7 @@ AbstractUser user = ActiveRecord.create(AbstractUser.class);
 user.ctx().nUpdate(user.updateUserPreparedSQL("Tom", "China"));
 List<AbstractUser> users = user.selectUsersByText("Tom", "China");
 ```
-这纯粹是jSqlBox尝试性质的黑科技了，如果说多行文本支持还比较麻烦的话，这个甚至不能保证可以运行了，不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不一定能在所有的Java环境下都能运行(仅在Eclipse开发环境/Tomcat/WebLogic下测试通过)，用ActiveRecord.create(Class)方法或ActiveRecord.create(SqlBoxContext, Class)方法创建抽象类实例，后一种方法注入一个SqlBoxContext到生成的抽象类实例中(以支持多数据源)。
+这更是个尝试大于实用性的黑科技了，如果说多行文本支持还比较麻烦的话，这个甚至不能保证可以运行了，不光需要将Java抽象类的源码放在Resource目录下，而且还用到了动态编译技术，不一定能在所有的Java环境下都能运行(仅在Eclipse开发环境/Tomcat/WebLogic下测试通过)，用ActiveRecord.create(Class)方法或ActiveRecord.create(SqlBoxContext, Class)方法创建抽象类实例，后一种方法注入一个SqlBoxContext到生成的抽象类实例中(以支持多数据源)。
 这种方式的优点是省略了方法体，少打了几个字，生成的实例是抽象类的子类，抽象方法可以随时转为实际方法，缺点是使用了有兼容问题的黑科技。   
 　　  
 　　  
