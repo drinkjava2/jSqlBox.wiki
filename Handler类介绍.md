@@ -21,7 +21,7 @@ ScalarHandler
 　　  
 2. jSqlBox的jDbPro模块在继承DbUtils的基础上，又添加了如下Handler类：  
 SimpleCacheHandler：这是一个缓存工具，利用内存HashMap实现了简单的LRU查询缓存。  
-PrintSqlHandler：这是一个调试Handler，用于打印SQL,通常用于开发阶段调试用。  
+PrintSqlHandler：这是一个调试Handler，用于SQL执行前打印出SQL。  
 Wrap：这是一个包装类，作用是将不同的Handler打包在一起，这样一个方法里就可以塞进多个Handler了, 使用示例如下:  
 ```
 List<DemoUser> result = ctx.nQuery(new Wrap(new EntityListHandler(DemoUser.class),
