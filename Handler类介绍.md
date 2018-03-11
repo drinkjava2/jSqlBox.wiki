@@ -3,7 +3,7 @@ jSqlBox中的Handler类类似与其它持久层工具中的Interceptor，因为�
 List<Map<String, Object>> result = 
   ctx.query("select u.* from DemoUser u where u.age>?", new MapListHandler(),0);
 ```
-jSqlBox中的Handler类功能早已不止是简单地对结果集变换，但是因为继承于DbUtils架构的问题，jSqlBox的所有Handler类都必须实现ResultSetHandler接口而不能换一个更合适的命名，这可以算是jSqlBox架构上的一个小缺憾吧。  
+jSqlBox中的Handler类功能早已不止是简单地对结果集变换，但是因为继承于DbUtils架构的问题，jSqlBox的所有Handler类都必须实现ResultSetHandler接口而不能换一个更合适的命名，这是jSqlBox架构上的一个小缺憾。  
 　　  
 jSqlBox中的Handler类从来源来看，主要分为三类：  
 1. 从DbUtils带来的，这一类Handler类只能对SQL查询的返回结果进行变换，主要有以下几个：  
