@@ -27,7 +27,7 @@ SqlBoxContextConfig对象有以下配置方法:
 * setGlobalHandlers(List<ResultSetHandler>);  
 * setGlobalTemplateEngine(SqlTemplateEngine);
 
-这些方法告诉SqlBoxContext，如果没有SqlBoxContextConfig实例参数传入的话，默认的各个配置参数是什么。所有方法都是以“setGlobal”开头，表示它是一个全局开关方法，会影响到整个项目的默认配置，所以使用时要慎重，通常只在程序开始时运行一次，设定好各个默认参数。注意它只影响到下一次SlqBoxContext实例的创建，例如在SlqBoxContext已经创建好的情况下调用setGlobalAllowShowSql(true)是不会打开Sql日志输出开关的。
+这些方法告诉SqlBoxContext，如果没有SqlBoxContextConfig实例参数传入的话，默认的各个配置参数是什么。所有方法都是以“setGlobal”开头，表示它是一个全局开关方法，会影响到整个项目的默认配置，所以使用时要慎重，通常只在程序开始时运行一次，设定好各个默认参数。注意它只影响到下一次SqlBoxContext实例的创建，例如在SqlBoxContext已经创建好的情况下调用setGlobalAllowShowSql(true)是不会影响到之前创建的SqlBoxContext的日志输出的。
 
 SqlBoxContext中还有一个特殊的静态方法setGlobalSqlBoxContext(SqlBoxContext)，表示设定整个项目的默认全局SqlBoxContext实例，通常用于ActiveRecord类来使用，例如“new User().insert();”这种用法，如果User类没有配置自己的SqlBoxContext(详见“固定和动态配置”一节），它就会调用这个默认全局SqlBoxContext实例来进行数据库存取操作。  
 在程序中可以用静态方法SqlBoxContext.getGlobalSqlBoxContext()或gctx()方法来获取这个默认全局SqlBoxContext实例。  
