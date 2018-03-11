@@ -41,14 +41,15 @@ Handler类还有两种特殊的用法:
 ```
 DataSource ds=....;
 SqlBoxContextConfig config=new SqlBoxContextConfig();
-config.getResultSetHandlers(new PrintSqlHandler(), new SimpleCacheHandler());
+config.setHandlers(new PrintSqlHandler(), new SimpleCacheHandler());
+config.setAllowSqlSql(true);
 SqlBoxContext ctx=new SqlBoxContext(ds, config);
 ```
 则所有SQL执行时都将打印SQL输出，并开启了查询缓存。  
 全局Handler影响的范围比较大，所以如果没有特殊原因，一般不建议配置全局Handler。  
 
 用法2：线程局部变量Handler
-利用线程局部变量，可以随时给任何jSqlBox的SQL相关方法强行添加一组Handler类，而无需作为方法体的参数传入，如下例用法：
+利用线程局部变量，可以随时给任何jSqlBox的SQL相关方法强行添加一组Handler类，而无需作为方法体的参数传入，如下例用法可以强行加入分页和打印SQL：
 ```
 ctx.getThreadedSqlInterceptors().add(new PaginHandler(1, 5));
 ctx.getThreadedSqlInterceptors().add(new PrintSqlHandler());
@@ -58,4 +59,4 @@ try{
  ctx.getThreadedSqlInterceptors().clear();
 }
 ```
-注意：虽然jSqlBox在每次SQL执行后会自动清除线程局部变量Handler，但为安全起见(如异常发生情况下)，这种用法必须用try...finally来确保清除线程局部变量，以避免线程局部变量泄漏造成后面的程序出现严重的逻辑错误。
+注意：虽然jSqlBox在每次SQL执行后会自动清空线程局部变量Handler，但为安全起见(如异常发生情况下)，这种用法必须用try...finally来确保清除线程局部变量，以避免线程局部变量泄漏造成后面的程序出现严重的逻辑错误。
