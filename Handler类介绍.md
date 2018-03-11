@@ -52,12 +52,12 @@ SqlBoxContext ctx=new SqlBoxContext(ds, config);
 用法2：线程局部变量Handler  
 利用线程局部变量，可以随时给任何jSqlBox的SQL相关方法强行添加一组Handler类，而无需作为方法体的参数传入，如下例用法可以强行加入分页和打印SQL：
 ```
-ctx.getThreadedSqlInterceptors().add(new PaginHandler(1, 5));
-ctx.getThreadedSqlInterceptors().add(new PrintSqlHandler());
+ctx.getThreadedHandlers().add(new PaginHandler(1, 5));
+ctx.getThreadedHandlers().add(new PrintSqlHandler());
 try{
  ctx.nQuery("select * from users");
 } finally{
- ctx.getThreadedSqlInterceptors().clear();
+ ctx.getThreadedHandlers().clear();
 }
 ```
 注意：虽然jSqlBox在每次SQL执行后会自动清空线程局部变量Handler，但为安全起见(如异常发生情况下)，这种用法必须用try...finally来确保清除线程局部变量，以避免线程局部变量泄漏造成后面的程序出现严重的逻辑错误。
