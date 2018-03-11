@@ -31,7 +31,7 @@ Wrap构造函数也允许接收类作为参数，如上例中的PrintSqlHandler.
 　　  
 3. jSqlBox在继承jDbPro的基础上，又添加了如下Handler类：  
 PaginHandler：这是一个分页Handler，使用示例见上，用于将普通SQL转化为分页SQL，其内部调用了jDialects的分页函数。  
-EntitySqlMapListHandler：这个用于处理"select u.** from ..." 这种非标SQL，并将查询结果装配成一个List<Map<String,Object>结构。  
+EntitySqlMapListHandler：这个用于处理"select u.** from ..." 这种非标SQL，并将查询结果装配成一个List\<Map\<String,Object\>\>结构。  
 EntityListHandler： 这个用于处理"select u.** from ..." 这种非标SQL, 并将查询结果装配成一个List\<Entity\>结构。  
 EntityNetHandler：  这个用于处理"select u.** from ..." 这种非标SQL, 并将查询结果装配成一个EntityNet。  
  
