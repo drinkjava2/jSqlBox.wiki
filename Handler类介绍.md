@@ -6,7 +6,7 @@ List<Map<String, Object>> result =
 jSqlBox中的Handler类功能早已不止是简单地对结果集变换，但是因为继承于DbUtils架构的问题，jSqlBox的所有Handler类都必须实现ResultSetHandler接口而不能换一个更合适的命名，这是jSqlBox架构上的一个小缺憾。  
 　　  
 jSqlBox中的Handler类从来源来看，主要分为三类：  
-1. 从DbUtils带来的，这一类Handler类只能对SQL查询的返回结果进行变换，主要有以下几个：  
+1.从DbUtils带来的，这一类Handler类只能对SQL查询的返回结果进行变换，主要有以下几个：  
 ArrayHandler  
 ArrayListHandler  
 BeanHandler  
@@ -19,7 +19,7 @@ MapListHandler
 ScalarHandler  
 具体每个Handler的作用请参见DbUtils的使用手册，这里不多作介绍。  
 　　  
-2. jSqlBox的jDbPro模块在继承DbUtils的基础上，又添加了如下Handler类：  
+2.jSqlBox的jDbPro模块在继承DbUtils的基础上，又添加了如下Handler类：  
 SimpleCacheHandler：这是一个缓存工具，利用内存HashMap实现了简单的LRU查询缓存。  
 PrintSqlHandler：这是一个调试Handler，用于SQL执行前打印出SQL。  
 Wrap：这是一个包装类，作用是将不同的Handler打包在一起，这样一个方法里就可以塞进多个Handler了, 使用示例如下:  
@@ -32,7 +32,7 @@ Wrap构造函数也允许接收类作为参数，如上例中的PrintSqlHandler.
 3. jSqlBox在继承jDbPro的基础上，又添加了如下Handler类：  
 PaginHandler：这是一个分页Handler，使用示例见上，用于将普通SQL转化为分页SQL，其内部调用了jDialects的分页函数。  
 EntitySqlMapListHandler：这个用于处理"select u.** from ..." 这种非标SQL，并将查询结果装配成一个List<Map<String,Object>结构。  
-EntityListHandler： 这个用于处理"select u.** from ..." 这种非标SQL, 并将查询结果装配在一个List<Entity>结构。  
+EntityListHandler： 这个用于处理"select u.** from ..." 这种非标SQL, 并将查询结果装配成一个List\<Entity\>结构。  
 EntityNetHandler：  这个用于处理"select u.** from ..." 这种非标SQL, 并将查询结果装配成一个EntityNet。  
  
 Handler类还有两种特殊的用法:  
