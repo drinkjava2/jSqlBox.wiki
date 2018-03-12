@@ -11,7 +11,6 @@ Dialect's toCreateDDL and toDropAndCreateDDL methods can translate entity classe
 2. Paging function  
 In the place of the SQL text, you can use the dialect.pagin(pageNumber, pageSize, sql) method to convert an ordinary SQL to the paged SQL corresponding to the current database dialect. In the jSqlBox, the ctx.pagin() method is equivalent to ctx. The getDialect().pagin() method is as follows for a pagination query example:  
  List<Map<String, Object>> users = ctx.nQuery(new MapListHandler(), ctx.pagin(2, 5, "select concat(firstName, ' ', lastName) as UserName, age from users where age>?" ), 50);  
-
 jSqlBox can also use the Handler method like PaginHandler to perform page transformations. For example:  
 List<User> users = ctx.nQuery(new Wrap(new EntityListHandler(User.class), new PaginHandler(2, 5)), "select u.** from users u where u.age>?", 0);  
 This method also calls jDialects's pagin() method at the bottom.  
