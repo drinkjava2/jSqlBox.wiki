@@ -29,8 +29,8 @@
   *  [jSqlBox-in-Spring](../tree/master/demo/jsqlbox-in-spring)
   *  [jSqlBox-BeetlSql](../tree/master/demo/jsqlbox-beetlsql)
 * [[性能测试|性能测试]]
-* [[版本发布记录|版本发布记录]]  
-  
+* [[版本发布记录|版本发布记录]]
+* 
 * [[Motivation|Motivation]]
 * [[Getting Started|GettingStarted]]
 * [[Dialect and Pagination|DialectAndPagination]]
