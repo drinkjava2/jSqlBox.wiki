@@ -156,8 +156,8 @@ This function is not implemented in jSqlBox. There is no problem from a technica
 
 SQL Writing 11 - NoSQL Query
 NoSQL is suitable for queries where the object association is complex and where ordinary SQL is difficult to query (for example, querying a tree structure).
-For a group of relational database tables in the figure below, User and Role are in a many-to-many relationship. Role and Privilege are in a many-to-many relationship. UserRole and RolePrivilege are two intermediate tables used to connect many-to-many relationships. If using ordinary SQL for multi-table association query is too much trouble, jSqlBox contains a TinyNet subproject, which is specially used to convert the relational database into the in-memory graph structure, so that the NoSql-type query method can be used to browse queries between nodes.
-![image](../blob/master/orm.png?raw=true)
+For a group of relational database tables in the figure below, User and Role are in a many-to-many relationship. Role and Privilege are in a many-to-many relationship. UserRole and RolePrivilege are two intermediate tables used to connect many-to-many relationships. If using ordinary SQL for multi-table association query is too much trouble, jSqlBox contains a TinyNet subproject, which is specially used to convert the relational database into the in-memory graph structure, so that the NoSql-type query method can be used to browse queries between nodes.  
+![image](../blob/master/orm.png?raw=true)  
 For example, to find out which Privileges u1 and u2 correspond to, use the following two lines of code:
 ```Java
 TinyNet net = ctx.netLoad(User.class, Role.class, Privilege.class, UserRole.class,
