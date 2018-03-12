@@ -1,7 +1,5 @@
 jSqlBox inherits from the DbUtils kernel, the sessionless architecture design, making it support a variety of SQL writing, from the bottom of the manual JDBC operations to the top level ActiveRecord and NoSql-style object association query, from the SQL writing point of view, it can be said to be a "full stack" of persistence tools.
-
-The following is a quick list of various SQL methods. For more detailed description of each method, click the menu on the right.
-
+ 
 SQL writing 1 - with the Connection parameter, manually responsible for connection acquisition and closure, which is the SqlBoxContext inherited from the QueryRunner DbUtils method.
 ```Java
     Connection conn = null;
@@ -119,7 +117,7 @@ U.name=? and address=?
 //In the main program:
 List<User> users2 = new User().selectUsersByText2("Tom", "China");
 ```
-Using Java's /*- annotations to implement multi-line text support, this is a black technology, and the order of the generation is to put the Java entity class source code in the Resource directory instead of the src directory and configure it in Maven. See the introduction in the "Multi-line SQL Text" menu link for details. The guessSQL() method automatically determines the SQL text of this method, whether it is a Sql annotation or multiple lines of text. The advantage of implementing multiline text support in Java is that you can use the IDE to quickly locate SQL text.
+Using Java's /*- annotations to implement multi-line text support, this is a black technology, and the order of the generation is to put the Java entity class source code in the Resource directory instead of the src directory and configure it in Maven. The guessSQL() method automatically determines the SQL text of this method, whether it is a Sql annotation or multiple lines of text. The advantage of implementing multiline text support in Java is that you can use the IDE to quickly locate SQL text.
 
 SqlMapper style: abstract class instantiation
 ```
@@ -165,4 +163,4 @@ TinyNet net = ctx.netLoad(User.class, Role.class, Privilege.class, UserRole.clas
 Set<Privilege> privileges = net.findEntitySet(Privilege.class,
      New Path(User.class).where("id='u1' or id='u2'").autoPath(Privilege.class));
 ```
-jSqlBox does not have the usual one-to-one, one-to-many association mapping configuration, but the use of database foreign key configuration combined with NoSQL query to achieve the query between the objects of the tour, and is read-only. There is more content about NoSQL queries. Please refer to the "NoSQL Query" section on the right.
+jSqlBox does not have the usual one-to-one, one-to-many association mapping configuration, but the use of database foreign key configuration combined with NoSQL query to achieve the query between the objects of the tour, and is read-only. 
