@@ -26,8 +26,9 @@
   *  [[固定和动态配置|固定和动态配置]]
 * 示例项目
   *  [jBooox](../tree/master/demo/jbooox)
-  *  [jSqlBox-in-Spring](../tree/master/demo/jsqlbox-in-spring)
-  *  [jSqlBox-BeetlSql](../tree/master/demo/jsqlbox-beetlsql)
+  *  [jSqlBox in Spring](../tree/master/demo/jsqlbox-in-spring)
+  *  [jSqlBox use BeetlSql](../tree/master/demo/jsqlbox-beetlsql)
+  *  [[jSqlBox in MyBatis]|[jSqlBoxInMyBatis])
 * [[性能测试|性能测试]]
 * [[版本发布记录|版本发布记录]]
 * [[Motivation|Motivation]]
