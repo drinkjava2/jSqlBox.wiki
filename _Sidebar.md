@@ -46,8 +46,4 @@
   *  [[Batch|Batch]]
   *  [[Query Cache|QueryCache]]
   *  [[Dynamic Configuration|DynamicConfiguration]]
-* Examples
-  *  [jBooox](../tree/master/demo/jbooox)
-  *  [jSqlBox-in-Spring](../tree/master/demo/jsqlbox-in-spring)
-  *  [jSqlBox-BeetlSql](../tree/master/demo/jsqlbox-beetlsql)
 * [[Speed Test|SpeedTest]]
