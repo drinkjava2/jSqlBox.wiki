@@ -1,20 +1,26 @@
-The following is the performance test of jSqlBox different SQL writing loop 10000 CRUD operations (see the test source [here] (../blob/master/core/src/test/java/com/github/drinkjava2/helloworld/UsuageAndSpeedTest.java) ), run on the H2 memory database (i3 CPU), you can exclude the impact of disk read and write, reflecting the performance of the framework itself.  
+#### Performance testing of various SQL writing methods
+The following is the performance test of jSqlBox different SQL writing to loop 100,000 CRUD operations, the test source is found in [source code here] (../blob/master/core/src/test/java/com/github/drinkjava2/helloworld/UsuageAndSpeedTest .java), running on the H2 in-memory database (i7 CPU), can eliminate the impact of disk reads and writes, reflecting the performance of the framework itself.
 ```
-Compare method execute time for repeat 10000 times:
-                    pureJdbc: 0.266 s
-       dbUtilsWithConnMethod: 0.359 s
-         dbUtilsNoConnMethod: 0.390 s
-                   nXxxStyle: 0.391 s
-                   iXxxStyle: 0.515 s
-                   tXxxStyle: 1.591 s
-                   xXxxStyle: 1.623 s
-     xXxxStyle_BasicTemplate: 1.562 s
-             dataMapperStyle: 0.891 s
-           activeRecordStyle: 0.702 s
-  activeRecordDefaultContext: 0.734 s
-       sqlMapperSqlAnnotaion: 3.261 s
-            sqlMapperUseText: 3.651 s
-    abstractSqlMapperUseText: 3.651 s
+Compare method execute time for repeat 100000 times:
+                           pureJdbc: 0.735 s
+            xxxxStyleWithConnection: 0.819 s
+                          xxxxStyle: 0.940 s
+                          nXxxStyle: 1.0 s
+                          iXxxStyle: 1.272 s
+                          pXxxStyle: 1.345 s
+                      INLINEmethods: 1.162 s
+                          tXxxStyle: 4.874 s
+                    dataMapperStyle: 2.774 s
+                  activeRecordStyle: 2.706 s
+         activeRecordDefaultContext: 2.586 s
+                   sqlMapperUseText: 12.824 s
+              sqlMapperSqlAnnotaion: 12.518 s
+           abstractSqlMapperUseText: 17.939 s
 ```
+It can be seen that the slowest SQL method is the last three SqlMapper patterns, which implement multi-line text support and abstract class instantiation.
 
-This test does not include NoSQL-type queries because NoSQL currently has only a query method and no write method in this project, so no comparison test was added.  
+#### Performance comparison test between entity CURD method and other ORM tools
+The author of BeetlSQL has made a persistence layer tool performance comparison test project, see [Dao-Benchmark project] (https://gitee.com/xiandafu/dao-benchmark), which focuses on the CRUD performance of the test entity, excluding Performance testing of the underlying JDBC method.
+ 
+The following is a test result map:
+![image](https://gitee.com/drinkjava2/dao-benchmark/raw/master/performance.png "Picture")
