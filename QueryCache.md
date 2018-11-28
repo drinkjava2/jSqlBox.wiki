@@ -1,24 +1,28 @@
-jSqlBox's query cache is implemented by the Handler class, and only for the query method to take effect. The first query reads the database, and subsequent queries will be read from the cache. The use of cache may cause dirty data, that is, the value in the cache is inconsistent with the value in the actual database, and should be used when using it. Using the jSqlBox's query caching feature, you usually add the Handler class manually to the query method. For example:
+jSqlBox comes with a query cache SimpleCacheHandler, which is an implementation of the SqlHandler interceptor. It only works for the query method. First query will read from database, and subsequent queries will be read from the cache. Use the SimpleCacheHandler query cache, usually configured as a singleton or global variable, passed as a parameter in the various query methods of the pintea series methods:
 ```
-List<DemoUser> result = ctx.nQuery(
-  New Wrap(new EntityListHandler(DemoUser.class), new SimpleCacheHandler()),
-"select u.** from DemoUser u where u.age>?", 0);
+SimpleCacheHandler simpleCache=new SimpleCacheHandler();
+/ / First query from database
+pQuery(simpleCache, new EntityListHandler(), DemoUser.class, "select * from DemoUser where age>?", 0);
+/ / The second time will read from the cache, if the SQL and parameters are same.
+pQuery(simpleCache, new EntityListHandler(), DemoUser.class, "select * from DemoUser where age>?", 0);
 ```
-jSqlBox comes with a simple cacheHandler SimpleCacheHandler is a simple LRU cache, the use of memory in the LinkedHashMap table to cache the SQL query results, when the cache is full of data, the longest has not been accessed to remove the data, SimpleCacheHandler has two structures the way:
+The above test code is located in the unit test SqlHandlersTest.java.
+
+jSqlBox's default SimpleCacheHandler is a simple LRU cache, using the LinkedHashMap table in memory to cache SQL query results. When the cache is full of data, it will clear the data that has not been accessed for the longest time. SimpleCacheHandler has two construction methods:
 ```
 SimpleCacheHandler()
-SimpleCacheHandler(int aliveSeconds)
+SimpleCacheHandler(int capacity, int aliveSeconds)
 ```
-The latter configuration allows to set the cache invalidation time in units of seconds (the internal value will be adjusted to the nearest value with 1, 10, 100, 1000...). If you use the first parameterless constructor, the default cache expiration time is 1000 seconds.  
-
-Another way to use the cache is to set the Cache SimpleCacheHandler class to a global cache when the SqlBoxContext is constructed, such as:  
+The latter configuration allows setting the cache size and cache expiration time. The cache expiration time is in seconds (the internal value is adjusted to the nearest value to 1, 10, 100, 1000, 10000...).
+If the first type of no-argument constructor is used, the default cache size is 500 query records and 1000 seconds of cache invalidation time.
+ 
+Another way to use the SimpleCacheHandler to query the cache is to set the cache interceptor SimpleCacheHandler to a global interceptor when the SqlBoxContext is constructed (see the jSqlBox configuration section), such as:
 ```
-SqlBoxContextConfig config=new SqlBoxContextConfig();
-config.setHandlers(new SimpleCacheHandler());
 SqlBoxContext ctx=new SqlBoxContext(ds, config);
+ctx.setHandlers(new SimpleCacheHandler());
 ```
-This eliminates the need to manually add the cache Handler each time in the query method, but because the cache may cause the presence of dirty data, this method should not normally participate in transaction operations. That is, you can create a separate SqlBoxContext that supports caching. It specifically allocates a data source, usually only for queries.  
+This way, you don't have to manually add the cache interceptor in the query method every time, but because the cache may cause the existence of dirty data, this method usually should not participate in the transaction operation. You can consider creating a SqlBoxContext with a cache configured separately. Assign a dedicated data source for query purposes only.
 
-jSqlBox query caching mechanism is relatively simple, and MyBatis, it is coarse-grained, not for the rowset, the primary key cache using SQL + parameters this way, as long as the SQL spelling or parameter values ​​are any different, jSqlBox that is this Two different queries, so what queries need to use the cache need to be carefully considered, and queries with frequently changing parameters should not use the cache.  
+jSqlBox's own query caching mechanism is relatively simple. Like MyBatis, it is coarse-grained, not for rowsets. The cached primary key uses "time + SQL + parameters", as long as the SQL spelling or parameter values ​​are any different. jSqlBox thinks that this is two different queries, so which queries need to use the cache need to be carefully considered, queries whose parameters change frequently should not use the cache.
 
-SimpleCacheHandler only allows storing up to 500 records. If you want to write your own cache Handler class, you must implement both the ResultSetHandler and CacheSqlHandler interfaces. You can refer to the source code of the SimpleCacheHandler class.  
+If you want to write your own cache class, you can refer to the "Handler class introduction" section and the source code of the SimpleCacheHandler class.
