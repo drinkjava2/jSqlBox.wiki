@@ -2,7 +2,8 @@ jSqlBox inherits from the DbUtils kernel and has no session architecture design,
 
 The following is a quick overview of the various SQL writing methods. For details on each method, please click the menu on the left.
 
-SQL writing 1 - with the Connection parameter, manually responsible for the connection to get and close, this is the SqlBoxContext inherited from DbUtils QueryRunner method (SqlBoxContext is a subclass of QueryRunner), consistent with the use of QueryRunner. This way you must manually catch a SQLException.  
+SQL style 1 - with the Connection parameter  
+Manually get and close the connection, this is the SqlBoxContext inherited from DbUtils QueryRunner method (SqlBoxContext is a subclass of QueryRunner), consistent with the use of QueryRunner. This way you must manually catch a SQLException.  
 ```
     Connection conn = null;
     Try {
@@ -20,7 +21,8 @@ SQL writing 1 - with the Connection parameter, manually responsible for the conn
     }
 ```
 
-SQL writing 2 - no Connection parameter, is also a method inherited from QueryRunner, do not need to care about the connection to get and close, use this method to pay attention to the SqlBoxContext must provide a dataSource constructor. This method must also manually catch a SQLException.
+SQL style 2 - no Connection parameter  
+These are alose methods inherited from QueryRunner, do not need to care about the connection to get and close, use this method to pay attention to the SqlBoxContext must provide a dataSource constructor. This method must also manually catch a SQLException.
 ```
     Try {
       Ctx.execute("insert into users (name,address) values(?,?)", "Sam", "Canada");
@@ -30,13 +32,15 @@ SQL writing 2 - no Connection parameter, is also a method inherited from QueryRu
 ```
 
 
-SQL writing 3 - n series method, a new method added from the jDbPro module, starting with the lowercase letter "n". Instead of manually catching the SqlException, it turns it into a runtime exception throw. This is usually used in conjunction with AOP tools that support declarative transactions such as Spring (see jBooox, jsqlbox-spring, jsqlbox in the demo). Example projects such as in-springboot).
+SQL style 3 - n series methods  
+New methods added from the jDbPro module, starting with the lowercase letter "n". Instead of manually catching the SqlException, it turns it into a runtime exception throw. This is usually used in conjunction with AOP tools that support declarative transactions such as Spring (see jBooox, jsqlbox-spring, jsqlbox in the demo). Example projects such as in-springboot).
 ```
 ctx.nExecute("insert into users (name,address) values(?,?)", "Tom", "China");
 ```
 
 
-SQL writing 4 - i series method, write parameters directly in SQL, SQL is automatically converted to preparedStatement when executed, the advantage of this method is that the assigned field and the actual parameters can be written on the same line, the field is good for maintenance, also It is convenient to dynamically splicing SQL according to uncertain conditions. The SQL parameters in this method must be enclosed by the param() method. If it is a SqlResultHandler, a puller, a Connection, a SqlBoxContext, a SqlItem, etc., you do not need to bracket it. String types are considered part of SQL if they are not enclosed by the param method.
+SQL style 4 - i series methods  
+Write parameters directly in SQL, SQL is automatically converted to preparedStatement when executed, the advantage of this method is that the assigned field and the actual parameters can be written on the same line, the field is good for maintenance, also It is convenient to dynamically splicing SQL according to uncertain conditions. The SQL parameters in this method must be enclosed by the param() method. If it is a SqlResultHandler, a puller, a Connection, a SqlBoxContext, a SqlItem, etc., you do not need to bracket it. String types are considered part of SQL if they are not enclosed by the param method.
 ```
 iExecute("insert into users (", //
   notNull("age, ", u.getAge()), //
@@ -55,7 +59,8 @@ iExecute("delete from users where userId=?",param(1)); //Use static methods dire
 ```
 The use of static methods can reduce the invasion of business code by the persistence layer context instance (SqlBoxContext), but is limited to single data source occasions.
 
-SQL writing 5 - INLINE uppercase series method, write parameters directly in SQL, parameters temporarily stored in ThreadLocal, this method is derived from jSqlBox, but is no longer recommended from jSqlBox2.0 (because ThreadLocal does not support nested calls) It is only used for some other persistence layer tools such as JdbcTemplate. These tools only allow SQL to be a single string. In this case, you can use this method to force the field to be assigned and the actual parameters to be written on the same line. maintain. (That is, this is written for use by other third-party persistence tools, not for the jSqlBox itself.)
+SQL style 5 - INLINE uppercase series methods  
+Write parameters directly in SQL, parameters temporarily stored in ThreadLocal, this method is derived from jSqlBox, but is no longer recommended from jSqlBox2.0 (because ThreadLocal does not support nested calls) It is only used for some other persistence layer tools such as JdbcTemplate. These tools only allow SQL to be a single string. In this case, you can use this method to force the field to be assigned and the actual parameters to be written on the same line. maintain. (That is, this is written for use by other third-party persistence tools, not for the jSqlBox itself.)
 ```
 jdbcTemplate.execute("insert into users (" //
     + " name " + PARA0("Sam") //
@@ -65,13 +70,15 @@ jdbcTemplate.execute("insert into users (" //
 ```
 The difference between this method and the iXxxx series method is that the method names are all uppercase, and are introduced statically from the JSQLBOX tool class, and the first parameter must use the PARA0() method to clear the Threadlocal parameter in the previous memory, otherwise it will cause (business In the sense of memory leaks, affecting the next SQL call, this is a pit to pay attention to.
 
-SQL writing 6 - p series method, contrary to the iXxxx method, in addition to the first SQL string that appears, all SQL strings must be enclosed in sql () method, all parameters are not enclosed (some special parameters such as Connection Except for SqlBoxContext, etc.) are treated as SQL parameters.
+SQL style 6 - p series methods  
+Contrary to the iXxxx method, in addition to the first SQL string that appears, all SQL strings must be enclosed in sql () method, all parameters are not enclosed (some special parameters such as Connection Except for SqlBoxContext, etc.) are treated as SQL parameters.
 ```
 ctx.pExecute("insert into users (name, age) ", "Sam", 10, valuesQuestions());
 pExecute("update users set name=?", "Tom", sql(", age=?"), 5);
 ```
 
-SQL writing 7 - t series methods, template style, placeholders in SQL, through the template engine to interpret these placeholders as ordinary SQL:
+SQL style 7 - t series methods  
+Template style, placeholders in SQL, through the template engine to interpret these placeholders as ordinary SQL:
 ```
 User sam = new User("Sam", "Canada");
 User tom = new User("Tom", "China");
@@ -81,13 +88,15 @@ tExecute("update users set name=#{user.name}, address=:user.address", bind("user
 ```
 jSqlBox comes with a configurable simple template that defaults to use the "#{}" placeholder or the ":" placeholder and can be mixed. The jSqlBox template engine is free to switch. In the jsqlbox-beetlsql directory of the demo, there is an example of a template that demonstrates jSqlBox using a custom template to use BeetlSql.
 
-SQL writing 8 - e series method (Data Mapper style), similar to the way session.save () in Hibernate. In terms of ease of use, jSqlBox suggests that entity classes inherit from the ActiveRecord class, but for pure POJO classes, jSqlBox is also supported. And unlike Hibernate, jSqlBox does not turn a POJO into a proxy class. A POJO is always a POJO. Moreover, all of the CRUD methods of jSqlBox (including the CRUD method of ActiveRecord in the next section) allow additional SQL entries to be added to the method for maximum flexibility. The e-series method starts with the letter e, indicating that it performs CRUD operations on a single entity (Entity). See the "e-series methods" section for details on which e-series methods are available.
+SQL style 8 - e series methods (Data Mapper style)  
+Similar to the way session.save () in Hibernate. In terms of ease of use, jSqlBox suggests that entity classes inherit from the ActiveRecord class, but for pure POJO classes, jSqlBox is also supported. And unlike Hibernate, jSqlBox does not turn a POJO into a proxy class. A POJO is always a POJO. Moreover, all of the CRUD methods of jSqlBox (including the CRUD method of ActiveRecord in the next section) allow additional SQL entries to be added to the method for maximum flexibility. The e-series method starts with the letter e, indicating that it performs CRUD operations on a single entity (Entity). See the "e-series methods" section for details on which e-series methods are available.
 ```
 User user = new User("Sam", "Canada");
 eInsert(user);
 ```
 
-SQL writing 9 - ActiveRecord style, inherited from the ActiveRecord class entity class, automatically has insert, update, delete, load and other CRUD methods. The ActiveRecord method has no lowercase prefix.
+SQL style 9 - ActiveRecord style  
+Inherited from the ActiveRecord class entity class, automatically has insert, update, delete, load and other CRUD methods. The ActiveRecord method has no lowercase prefix.
 
 Public class User extends ActiveRecord<User>{ ... }
 ```
@@ -108,7 +117,7 @@ New User("Sam","Zhu","China").update(ctx2," and age>?", param(5),new PrintSqlHan
 ```
 Do these things in the background: switch to ctx2 SqlBoxContet (operate another data source), add "and age>?" fragment and parameters in SQL and execute, print SQL to the console.
 
-SQL writing 10 - Tail and hybrid models
+SQL style 10 - Tail and hybrid models  
 It is the two assignment methods of the ActiveRecord class and its word class. Because the writing method is special, it is listed separately. These two methods are not recommended for large-scale use in projects because they do not support refactoring.   
 1. Direct assignment based on entity attributes
 ```
@@ -151,7 +160,8 @@ net Tail().putTail("id","id1","u_name","Foo").insert(tail("t1").update(tail("t2"
 ```
 The ActiveRecord class is not the core class of jSqlBox. It has less than 300 lines of source code. If the user wants to use a different method name (for example, the method name conflicts with the user's entity method name) or does not want it to implement the TailType interface, you can refer to the existing ActiveRecord source code, write your own ActiveRecord class. Similarly, JSQLBOX is not the core class of jSqlBox, users can also refer to it to write their own static method tool class.
 
-SQL writing 11 According to the entity template to query in the DataMapper style (e series method) and ActiveRecord two modes, there are methods based on the entity template to query, given an entity bean as a template, and then the system automatically generates SQL according to this template, Thus loading objects similar to the template from the database, examples are as follows:
+SQL style 11 According to the entity template to query  
+In DataMapper style (e series method) and ActiveRecord two modes, there are methods based on the entity template to query, given an entity bean as a template, and then the system automatically generates SQL according to this template, Thus loading objects similar to the template from the database, examples are as follows:
 ```
 User u1=new User();
 u1.setId(1);
@@ -162,7 +172,9 @@ List<User> users=ctx.eFindBySample(u1);
 
 The system will automatically generate a SQL similar to "select * from users where id=? and name=?" according to the content of the template u1 and substitute the two parameters "1", load the qualified records from the database, and return a record. List collection. As can be seen from the generated SQL, the conditions it automatically generates are "=", and are connected with "and", and ignore the null value. What should I do if I encounter complicated template conditions? Don't worry, see "Press The entity template query section.
 
-SQL writing 12 - SQL-based entity object association query When there are more than two objects need to be assembled into a network structure of related objects, you can add EntityNetHandler interceptor to a series of Sql query methods, this kind of query must be given Each table has an alias. Alias ​​can be used to specify the alias. If not specified, the system defaults to the lowercase of the uppercase letter in the class name (how to say this).
+SQL style 12 - SQL-based ORM query  
+When there are more than two objects need to be assembled into a network structure of related objects, you can add EntityNetHandler interceptor to a series of Sql query methods, this kind of query must be given Each table has an alias. Alias ​​can be used to specify the alias. If not specified, the system defaults to the lowercase of the uppercase letter in the class name (how to say this).  
+![image](../blob/master/orm.png?raw=true)  
 ```
  Private static final Object[] targets = new Object[] { new EntityNetHandler(), User.class, UserRole.class,
             Role.class, RolePrivilege.class, Privilege.class, giveBoth("r", "u"), giveBoth("p", "u") };
@@ -200,7 +212,8 @@ List<User> users = ctx.entityAutoNet(User.class, UserRole.class, Role.class, Rol
 ```
 There is no oneToOne, oneToMany configuration in jSqlBox. It borrows the foreign key configuration of jDialects entity class to automatically generate SQL. Please refer to the section “Entity Object Association Query” for details.
 
-Tree structure association query, a SQL does not recursively query any subtree of the tree structure, and automatically assembles into an object association structure:
+Tree structure association query, can use one SQL get any subtree without use recursively query, and automatically assembles into an object association structure:
+![image](../blob/master/tree.png?raw=true)  
 ```
 EntityNet net = ctx.pQuery(targets,
         "select t.**, t.pid as p_id from treenodetb t where t.line>=? and t.line< (select min(line) from treenodetb where line>? and lvl<=?) ", d.getLine (), d.getLine(), d.getLvl());
@@ -210,7 +223,7 @@ EntityNet net = ctx.pQuery(targets,
 ```
 For the above two examples, please refer to the chapter "Object Correlation Query" and "Tree Structure Query".
 
-SQL writing 13 - Support for refactoring SQL writing
+SQL style 13 - Support for refactoring SQL writing  
 SQL is a text format and does not support field refactoring. In order to implement SQL that supports refactoring, other persistence layer tools often use Java methods instead of SQL keywords, resulting in repeated inversion of SQL, such an anti-pattern, poor readability, and unfavorable porting. jSqlBox does not reinvent SQL. In order to allow SQL to support refactoring, in addition to the usual means of replacing field names with constants, jSqlBox gives two new ways of writing:
 ```
 //traditional way
