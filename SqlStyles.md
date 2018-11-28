@@ -187,7 +187,8 @@ SQL writing 12 - SQL-based entity object association query When there are more t
 ```
 The give("r","u") method assigns the entity corresponding to the alias "r" to the corresponding attribute field of the entity corresponding to "u". The field name must have the same name as the class name (case insensitive), and some follow-up The collection class attribute of the List/Set/Map suffix, in the above example, the role and roleList attribute fields in the User class will be automatically assigned. The giveBoth method is a two-way assignment. When the naming of entity class attributes is irregular, you can't simply use the use of give(a, b), but you must explicitly indicate the field name of the assigned entity class, such as give("r","u","allRoles "). SQL-based object-associated queries, as the name implies, are based on SQL, which means that if the query results are on the same line, the system forcibly considers that the corresponding entities have an association relationship, so this method is closely related to the SQL writing method.
 Entity objects also support Tail if they are ActiveRecord or TailType. For example,
-``` "select u.**, u.name as u_newname..."
+``` 
+iQuery("select u.**, u.name as u_newname...");
 ``` 
 you can use u.getTail("newname") to get the tail content.
 
