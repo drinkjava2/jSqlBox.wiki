@@ -1,7 +1,7 @@
 * [[Motivation|Motivation]]
 * [[Getting Started|GettingStarted]]
 * [[Dialect and Pagination|DialectAndPagination]]
-* [[Multiple SQL Style|SqlStyles]]
+* [[Multiple SQL Styles|SqlStyles]]
 * jSqlBox Advanced
   *  [[Handlers|Handlers]]
   *  [[Configurations|Configurations]]
