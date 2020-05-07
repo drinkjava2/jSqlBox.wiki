@@ -13,17 +13,17 @@ All configuration methods are as follows:
 setAllowShowSQL (Boolean) // Enable or disable log output function, see below
 setBatchSize (Integer) // Set the default number of batch cache, see below
 setConnectionManager (ConnectionManager) // Set the connection manager, see "Transaction Configuration"
-setMasters (DbPro []) // Set a group of master libraries, see "Sub-library sub-table"
+setMasters (DbPro []) // Set a group of master libraries  
 setMasterSlaveOption (SqlOption) // Set the master-slave library access strategy, see "Sub-library sub-table"
-setName (String) // Set a name for yourself, see "Sub-library sub-table"
-setSlaves (DbPro []) // Set a group of slave libraries, see "Sub-library sub-table"
+setName (String) // Set a name for itself
+setSlaves (DbPro []) // Set a group of slave DbContext
 setSqlHandlers (SqlHandler []) // Set a set of global interceptors, see "Introduction to Handler class"
 setSqlTemplateEngine (SqlTemplateEngine) // Set template engine, see "tXxxx template method"
 setDialect (Dialect) // Manually specify the database dialect of DbContext, instead of the jSqlBox automatically guessing the dialect type based on the DataSource
-setShardingTools (ShardingTool []) // Set a Sharding tool, see "Sub-database sub-table"
-setSnowflakeCreator (SnowflakeCreator) // Set a distributed primary key generator, see "Sub-database sub-table"
+setShardingTools (ShardingTool []) // Set a Sharding tool, see "Sharding" chapter
+setSnowflakeCreator (SnowflakeCreator) // Set a distributed primary key generator, see "Sharding"
 setGlobalNextAuditorGetter (Object) // See @CreateBy and @LastModifiedBy section of entity annotation
-setIgnoreNull (boolean) // The default is false, if set to true, all entities will ignore the field with a value of null when saving or updating, use with caution!
+setIgnoreNull (boolean) // Default is false, if set to true, all entities will ignore the field with a value of null when saving or updating, use with caution!
 setIgnoreEmpty (boolean) // The default is false. If set to true, all entities will ignore fields with null or empty string when saving or updating. Use with caution!
 ```
 The setIgnoreNull and setIgnoreEmpty methods should be used with caution, because it ignores null or empty attributes when the entity is stored or updated. Generally do not open these two switches, but manually add an IGNORE_NULL or IGNORE_EMPTY parameter when the entity is inserted or updated, such as:
