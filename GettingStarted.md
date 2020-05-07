@@ -1,102 +1,112 @@
-### Configuring jSqlBox
-If you use Java6, add the following to the project's pom.xml file:
-```text
+### Configure jSqlBox
+
+If use Java8 or above, add the following to the project's pom.xml file:
+```
 <dependency>
    <groupId>com.github.drinkjava2</groupId>
-   <artifactId>jsqlbox</artifactId> <!-- Without suffix, this is Java6 version -->
-   <version>2.0.4</version> <!-- or current Maven highest version -->
-</dependency>
+   <artifactId>jsqlbox</artifactId>
+   <version>4.0.6.jre8</version> <!--or latest version-->
+</dependency> 
 ```
-If using Java8, you should add in pom.xml:
-```text
+If it is Java6 or 7 environment, add in pom.xml:
+```
 <dependency>
    <groupId>com.github.drinkjava2</groupId>
-   <artifactId>jsqlbox-java8</artifactId> <!-- with suffix java8, this is Java8 version -->
-   <version>2.0.4</version> <!-- or current Maven highest version -->
-</dependency>
+   <artifactId>jsqlbox</artifactId>
+   <version>4.0.1.jre6</version> <!--or latest version-->
+</dependency> 
 ```
-For Java6, Maven will automatically download the two packages jsqlbox-2.0.4.jar and commons-dbutils-1.7.jar.
-For Java8, Maven will automatically download the four packages jsqlbox-java8-2.0.4, jsqlbox-2.0.4.jar, commons-dbutils-1.7.jar, and jbeanbox-2.4.9. Don't be scared by the Java8 version with so many package dependencies. If you open the jsqlbox-java8 source directory, you will find that its source code has only 3 files. The main purpose of the Java8 version is to demonstrate Lambda and ActiveEntity. An IOC tool (produced by the home), so that a pom dependency can include DAO related functions without introducing Spring.
+Starting from version 4.0, jSqlBox no longer depends on any 3rd party dependencies, it only needs a separate jar to use, so after using jSqlBox, there is no need to add dependencies of DButils and jBeanBox in pom.xml.
+For beginners who want to understand the source code, or for users who want to customize development, you can also copy all the source code in the core\src\main\java directory of jSqlBox to the project, and you can use it directly.
 
-The following is the architecture diagram of jSqlBox, which also shows the dependencies between modules:
-![image](https://gitee.com/drinkjava2/jSqlBox/raw/master/arch.png "Picture")
+jSqlBox works in auto-commit mode by default. If you want it to support transactions, please refer to the introduction of "Transaction Configuration" and several demonstration projects under the demo directory "jsqlbox-jfinal", "jsqlbox-springboot", "jsqlbox- "mybatis", "jsqlbox-actframework", etc.
 
-Each box in the above architecture diagram represents a module, which is separately released in the Maven central library. The sub-modules used in jSqlBox such as jDialects, jTransactions, and jDbPro are packaged and released in the form of source code to reduce the number of packages, but They also have separate distributions on the Maven Central Library, which can be downloaded separately.
-
-jSqlBox works in auto-commit mode by default. If you want it to support transactions, please refer to the section "Transaction Configuration" and several demonstration projects "jsqlbox-in-jfinal" and "jsqlbox-in-springboot" in the demo directory. "jsqlbox-in-springboot-mybatis", "jsqlbox-in-actframework", "jsqlbox-xa-atomikos", etc. The last one is a demonstration of distributed transactions in a sub-library environment.
-
-If you are using SpringBoot, its declarative transaction configuration can be simplified to this:
+### If you are using Spring Boot, its configuration can be simplified to this:
 ```
-Public class MyAppDemo{
+public class MyAppDemo {
     @Autowired
     DataSource ds;
 
-    Public static void main(String[] args) {
-        SpringApplication.run(MyAppDemo.class, args);
+    public static void main (String [] args) {
+        SpringApplication.run (MyAppDemo.class, args);
     }
    
     @Bean
-    Public SqlBoxContext createDefaultSqlBoxContext() {
-        SqlBoxContext ctx = new SqlBoxContext(ds);
-        ctx.setConnectionManager(SpringTxConnectionManager.instance());//Transactional Connection Manager
-        SqlBoxContext.setGlobalSqlBoxContext(ctx);// static global context, for ActiveRecord
-        Return ctx;
+    public DbContext createDefaultDbContext () {
+      DbContext ctx = new DbContext (ds);
+      ctx.setConnectionManager (SpringTxConnectionManager.instance ()); // Transaction manager
+      DbContext.setGlobalDbContext (ctx); // Set static global context for ActiveRecord use
+      return ctx;
     }
 }
 ```
-The code is very succinct, but it's not easy for novices to understand it, because Spring uses the default conventions in the background and does a lot of things (and Spring introduces a lot of bloated libraries). This example is located in jsqlbox-in-springboot in the demo directory.
+The code is very concise, but it is not easy for novices to understand it, because Spring Boot uses the default conventions in the background and does a lot of things (and also introduces many bloated libraries). This example is located in jsqlbox-springboot folder in the demo directory.
 
-### The first jSqlBox entry example:
-Add the following dependencies to pom.xml:
+### The first jSqlBox example:
+
+Add the following dependencies in pom.xml:
 ```
     <dependency>
       <groupId>com.github.drinkjava2</groupId>
-       <artifactId>jsqlbox-java8</artifactId> <!-- Java8 version of jSqlBox -->
-       <version>2.0.4</version>
+       <artifactId>jsqlbox</artifactId> 
+       <version>4.0.6.jre8</version> <!--or latest version--> 
     </dependency>
 
     <dependency>
       <groupId>com.h2database</groupId>
-      <artifactId>h2</artifactId> <!--H2 in-memory database -->
+      <artifactId>h2</artifactId> <!--H2 Database-->
       <version>1.3.176</version>
     </dependency>
 ```
-Type the following program in the IDE and run:
-```java
-Public class HelloWorld implements ActiveEntity<HelloWorld> {
-    Private String name;
-    Public String getName() {return name; }
-
-    Public void setName(String name) {this.name = name; }
-
-    Public static void main(String[] args) {
-        DataSource ds = JdbcConnectionPool
-                .create("jdbc:h2:mem:DBName;MODE=MYSQL;DB_CLOSE_DELAY=-1;TRACE_LEVEL_SYSTEM_OUT=0", "sa", "");
-        SqlBoxContext ctx = new SqlBoxContext(ds);
-        SqlBoxContext.setGlobalSqlBoxContext(ctx);
-        String[] ddls = ctx.toCreateDDL(HelloWorld.class);
-        For (String ddl : ddls)
-               ctx.nExecute(ddl);
-
-        New HelloWorld().putField("name", "Hello jSqlBox").insert();
-        System.out.println(ctx.iQueryForString("select name from HelloWorld"));
-    }
+Type the following program in the IDE and run it:
+```
+import javax.sql.DataSource;
+import org.h2.jdbcx.JdbcConnectionPool;
+import static com.github.drinkjava2.jsqlbox.DB. *;
+import com.github.drinkjava2.jdialects.annotation.jdia.UUID25;
+import com.github.drinkjava2.jdialects.annotation.jpa.Id;
+import com.github.drinkjava2.jsqlbox. *;
+public class HelloWorld implements ActiveEntity <HelloWorld> {
+  @Id
+  @ UUID25
+  private String id;
+  private String name;
+  public String getId () {return id;}
+  public void setId (String id) {this.id = id;}
+  public String getName () {return name;}
+  public HelloWorld setName (String name) {this.name = name; return this;}
+The
+  public static void main (String [] args) {
+    DataSource ds = JdbcConnectionPool // This example uses h2 memory database
+      .create ("jdbc: h2: mem: DBNameJava8; MODE = MYSQL; DB_CLOSE_DELAY = -1; TRACE_LEVEL_SYSTEM_OUT = 0", "sa", "");
+    DbContext ctx = new DbContext (ds);
+    ctx.setAllowShowSQL (true); // Enable SQL log output
+    DbContext.setGlobalDbContext (ctx); // Set global context
+    ctx.quiteExecute (ctx.toDropAndCreateDDL (HelloWorld.class)); // Create table
+    HelloWorld h = new HelloWorld (). SetName ("Foo"). Insert (). PutField ("name", "Hello jSqlBox"). Update ();
+    System.out.println (DB.iQueryForString ("select name from HelloWorld where name like?", Param ("H%"), "or name =",
+ques ("1"), "or name =", ques ("2"))));
+    h.delete (); // Delete the entity
+    ctx.executeDDL (ctx.toDropDDL (HelloWorld.class)); // Delete the table
+  }
 }
 ```
-Print out "Hello jSqlBOx", indicating that a record has been inserted in the in-memory database. Bingo! There is no interface, implementation, garbage code like Dao.
+Print out "Hello jSqlBox", indicating that a record was inserted in the in-memory database. Bingo! There is no garbage code like interface, implementation, Dao.
 
-The above example, if working in Java6, 7 environment, the java6 version of jSqlBox should be introduced in pom, implements ActiveEntity should be changed to extends ActiveRecord.
-The toCreateDDL() method in the above example takes advantage of jDialect's ability to convert the annotated configured entity bean into a DDL script corresponding to the database dialect.
+If the above example works in Java6, 7 environment, the 4.0.1.jre6 version should be introduced in the pom, and the implementations ActiveEntity should be changed to extends ActiveRecord.
+In the above example, ctx.quiteExecute (ctx.toDropAndCreateDDL (HelloWorld.class)); method converts the entity bean into a DDL script related to the dialect of the database and executes it. QuiteExecute means to ignore the errors in the execution, because some databases such as Oracle does not support exist checking in DDL.
 
-Using jSqlBox first to create a SqlBoxContext instance, there are two construction methods:
-SqlBoxContext()
-SqlBoxContext(DataSource)
-When the constructor parameter is empty, it means to create a SqlBoxConext instance with no data source. In this case, because the SqlBoxContext does not know where the data source is, you must add a Connection instance to each method as a parameter to pass it to, for example. Ctx.query(conn, "select * from users where name=?", "tom");
+To use jSqlBox, you must first create a DbContext instance, which has the following two construction methods:
+DbContext ()
+DbContext (DataSource)
+When the constructor parameter is empty, it means to create a DbContext instance without a data source. In this case, because DbContext does not know where the data source is, you must add a Connection instance as a parameter to each method when using it, for example ctx.query (conn, "select * from users where name =?", "tom");
 
-When there is a DataSource instance in the constructor parameter, it means to create a SqlBoxConext instance with a data source. In this case, the Connection instance is not required as a parameter, such as ctx.query("select * from users where name=?", " Tom");
+When there is a DataSource instance in the constructor parameter, it means to create a DbContext instance with a data source. In this case, the method does not require a Connection instance as a parameter, such as ctx.query ("select * from users where name =?", " tom ");
 
-Students familiar with DbUtils may be familiar with the above usage, because SqlBoxContext is a subclass of QueryRunner, so there are also constructors similar to DbUtils' QueryRunner, and inherit all the methods of QueryRunner.
- 
-In complex situations, the settings of the SqlBoxContext instance, such as logs, templates, dialects, transactions, interceptor classes, etc., can directly set its various options, such as ctx.setAllowShowSQL (true) will open the log output, see "jSqlBox configuration" for details. "A chapter. (Note: Since version 2.0.4, the SqlBoxContextConfig class is no longer used)
+If someone used DbUtils before, may be familiar with the above usage. Because DbContext is a subclass of QueryRunner, it also has a constructor similar to QueryRunner of DbUtils and inherits all the methods of QueryRunner.
 
-Note: **SqlBoxContext instance in addition to the configuration method (ie methods such as setXxx and getXxx), all its other methods are thread-safe**, so the entire project can only create a SqlBoxContext instance is enough, and usually This instance will also be configured as a global static instance, which can be statically introduced using static methods in JSQLBOX, greatly simplifying programming. However, if you want to create a lot of instances, it's okay. It's a lightweight object. Creating tens of thousands of instances in a second is not a problem, but it's usually not necessary.
+In complex situations, the settings of the DbContext instance, such as logs, templates, dialects, transactions, interceptors, etc., can be directly set its various options, such as ctx.setAllowShowSQL (true) will open the log output, for details, please refer to "jSqlBox configuration " chapter.
+
+Note: Except for the unsafe configuration method of the DbContext instance (that is, methods such as setXxx and getXxx), all its other methods are thread-safe, so if there is only one data source, the entire project can only create one DbContext instance. And, usually this instance will also be configured as a global static instance, so you can use the static methods in the DB class to statically introduce the use, greatly simplifying programming. However, if you want to create a lot of DbContext instances, there is no problem. It is a lightweight object. On the premise of manually setting the dialect (to avoid reading the database MetaData each time), it is not a matter of creating tens of thousands of instances in a second, but usually it is not necessary.
+
+For brevity, from version 4.0, the two classes SqlBoxContext and JSQLBOX are no longer recommended. Please use the shorter-named DbContext and DB classes.
