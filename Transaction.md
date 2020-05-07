@@ -1,6 +1,6 @@
 jSqlBox uses the jTransactions module as its transaction tool. jTransactions is an independent transaction tool that has nothing to do with jSqlBox. There is a separate release on Maven. In addition, jSqlBox also comes with a distributed transaction module that supports sub-database and sub-table. For details of distributed transactions, see the "Distributed Transactions" section. In this section, only several conventional transaction management methods are introduced.
  
-### Manually control the opening and closing of Connection transactions
+### First way: Manually control the opening and closing of Connection transactions
 Examples are as follows:
 ```
  DbContext ctx = new DbContext ();
