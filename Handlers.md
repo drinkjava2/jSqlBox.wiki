@@ -60,7 +60,7 @@ In the above example, noPagin is a static method introduced in JSQLBOX, which is
 Usage 1: Configure as a global interceptor
 In the SqlBoxContext constructor, you can set a set of interceptors, this set of interceptors will be called when all SQL is executed:
 ```
-SqlBoxContext ctx=new SqlBoxContext(ds);
+DbContext ctx=new DbContext(ds);
 ctx.setSqlHandlers(new PrintSqlHandler(), new SimpleCacheHandler());
 ```
 Then all the pintea methods will print the SQL output and open the query cache.
@@ -94,7 +94,7 @@ Public static class MyDemoAroundSqlHandler extends DefaultOrderSqlHandler {
  }
 
 ```
-The parameter ImprovedQueryRunner in the above example is defined in the jDbPro project. It is the parent class of SqlBoxContext. In the jSqlBox environment, the parameter ImprovedQueryRunner can be cast to the SqlBoxContext type.
+The parameter ImprovedQueryRunner in the above example is defined in the jDbPro project. It is the parent class of DbContext. In the jSqlBox environment, the parameter ImprovedQueryRunner can be cast to the DbContext type.
 
 Finally use a custom interceptor in your program:
 ```
