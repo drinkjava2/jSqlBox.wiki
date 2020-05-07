@@ -18,7 +18,7 @@ If the first type of no-argument constructor is used, the default cache size is 
  
 Another way to use the SimpleCacheHandler to query the cache is to set the cache interceptor SimpleCacheHandler to a global interceptor when the SqlBoxContext is constructed (see the jSqlBox configuration section), such as:
 ```
-SqlBoxContext ctx=new SqlBoxContext(ds, config);
+DbContext ctx=new DbContext(ds, config);
 ctx.setHandlers(new SimpleCacheHandler());
 ```
 This way, you don't have to manually add the cache interceptor in the query method every time, but because the cache may cause the existence of dirty data, this method usually should not participate in the transaction operation. You can consider creating a SqlBoxContext with a cache configured separately. Assign a dedicated data source for query purposes only.
