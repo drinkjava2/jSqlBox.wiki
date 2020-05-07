@@ -1,11 +1,11 @@
 ##### Master-slave separation
-jSqlBox supports master-slave separation, SqlBoxContext and related configuration methods are:
+jSqlBox supports master-slave separation, DbContext and related configuration methods are:
 ```
-setSlaves(SqlBoxContext[]) sets a set of slave libraries
+setSlaves(DbContext[]) sets a set of slave libraries
 setMasterSlaveOption(SqlOption) Sets the master-slave library access policy
 ```
 
-For each SqlBoxContext instance, you can set a set of slave libraries and set their access policies with the setMasterSlaveOption method. The parameters have the following options:
+For each DbContext instance, you can set a set of slave libraries and set their access policies with the setMasterSlaveOption method. The parameters have the following options:
 ```
 SqlOption.USE_MASTER read and write are in the current main library
 The SqlOption.USE_AUTO write operation is only on the current main library. The read operation is randomly selected from the library, but when the transaction is started (the TinyTx transaction or the Spring transaction in jTransactions), the read operation is also on the main library.
@@ -14,7 +14,7 @@ SqlOption.USE_SLAVE write operation in all slave libraries (note that all slave 
 ```
 If the slaves (setslaves) are configured, the default option for jSqlBox is the USER_AUTO policy.
  
-Note that the main library and slave library mentioned above are relative to the current SqlBoxContext instance, because each SqlBoxContext can only be configured with one data source, which corresponds to a database. The library here is equivalent to the SqlBoxContext instance.
+Note that the main library and slave library mentioned above are relative to the current DbContext instance, because each DbContext can only be configured with one data source, which corresponds to a database. The library here is equivalent to the DbContext instance.
 
 In addition, several options of SqlOption can also be passed directly to the SQL method of jSqlBox as a parameter, forcing to control which strategy each SQL method runs under, as some examples (source code see MasterSlaveTest.java for unit test), usually option Use static introduction:
 ```java
@@ -34,16 +34,16 @@ TheUser u1 = new TheUser().useContext(ctx).put("id", 3L).load(USE_MASTER);
 TheUser u2 = user.loadById(TheUser.class, 3L, USE_SLAVE)
 }
 ```
-Regardless of the policy set by setMasterSlaveOption in the SqlBoxContext, the mandatory mode has the highest execution right regardless of whether it is in a transaction.
+Regardless of the policy set by setMasterSlaveOption in the DbContext, the mandatory mode has the highest execution right regardless of whether it is in a transaction.
 
-##### 分分分表(Sharding)
+##### Sharding
 jSqlBox supports sub-database sub-tables, which is usually called Sharding, but it is not intelligent. If a SQL execution cross-database or cross-table phenomenon, it will not automatically perform complex SQL intelligent analysis like some Sharding tools. , SQL spin-off execution, automatic summary of query results, but simply throw a runtime exception. Because the author believes that a SQL cross-table or even cross-database operations, it is not normal, business personnel should try to avoid designing such SQL as much as possible. If the business personnel know that an operation must be operated across libraries or across tables, which is a business requirement and cannot be avoided, then the business personnel must also be able to manually perform SQL splitting, summary operations, and even performance optimization for such services. At present, some Sharding tools, such as Sharding-JDBC, have the functions of automatic SQL splitting and summarization, but there are also many problems, such as excessive complexity, no support for native SQL, support for only one database, and control of transaction control. It takes a heavy price for a problem that is basically not a problem. I personally think it is unnecessary. It is enough to provide some basic Sharding means at the DAO layer.
 Sharding at the DAO layer or at the database proxy layer has its pros and cons. For a comparison of this, you can also refer to [this article] (https://github.com/QNJR-GROUP/sharding-method).
 To take a step back, even if the sharding tool of the database proxy layer does a good job, there is no conflict with jSqlBox, which is a tool for doing sharding in the DAO layer, because they are at different levels, one is the driver layer and the other is the DAO layer. Developers can choose their own favorite way.
 
-The configuration methods related to the sub-library table in SlqBoxContext are:
+The configuration methods related to the sub-library table in DbContext are:
 ```
-setMasters(SqlBoxContext[]) sets a set of main libraries
+setMasters(DbContext[]) sets a set of main libraries
 setShardingTools(ShardingTool[]) Sets a set of Sharding tools
 setSnowflakeCreator(SnowflakeCreator) sets a distributed primary key generator
 ```
@@ -70,11 +70,11 @@ The value of the @Snowflake tag current field is a Snowflake distributed key, wh
 @ShardTable annotations and @ShardDatabase annotations can be superimposed on the same column or used separately, but must be placed on the primary key column. If single or two are used at the same time, it is usually recommended to put them on a unique primary key column. This avoids the appearance of composite primary keys and helps simplify programming.
 
 ##### 分库分表Step 2: Configuring the main library array
-Configure the main library array, a library corresponds to a data source, that is, corresponding to a SqlBoxContext instance, form an array structure, and then each SqlBoxContext instance calls setMasters () method to assign this array to itself:
+Configure the main library array, a library corresponds to a data source, that is, corresponding to a DbContext instance, form an array structure, and then each DbContext instance calls setMasters () method to assign this array to itself:
 ```
-SqlBoxContext[] masters = new SqlBoxContext[MASTER_DATABASE_QTY];
+DbContext[] masters = new DbContext[MASTER_DATABASE_QTY];
 For (int i = 0; i < MASTER_DATABASE_QTY; i++) {
-    Masters[i] = new SqlBoxContext(dataSource[i]);
+    Masters[i] = new DbContext(dataSource[i]);
     Masters[i].setMasters(masters);
     Masters[i].setSnowflakeCreator(new SnowflakeCreator(5, 5, 0, i));
 }
@@ -87,14 +87,14 @@ For (int i = 0; i < MASTER_DATABASE_QTY; i++) {
             Masters[i].iExecute(ddl);//Build a table
     }
 }
-SqlBoxContext.setGlobalSqlBoxContext(masters[0]);
+DbContext.setGlobalDbContext(masters[0]);
 ```
 The array is ordered, that is, if you need to find the number 5 library, it is equivalent to any of the arrays in the array call the following method: masters[arbitrary].getMasters[5]
 In the above example, the empty table is built by the way. The last line is to select a main library as the current library. The ActiveRecord operation requires a default library. (see the ActiveRecord section)
 
 Each main library can also be configured with a bunch of slave libraries. Each master library and slave library can create a heap table table_0, table_1..., and some students may ask, if these master and slave libraries hang up, how can they be hanged? do? jSqlBox does not solve this problem. As a lightweight DAO tool, it only provides the most basic platform for building such a structure. How to achieve fault tolerance must be through business methods and secondary development (such as custom fault tolerance). The master-slave, sub-library, and sub-table logic), or the exception is passed to the upper-level architecture such as micro-services to solve.
 
-##### 分分分表 Step 3: Normally use the pintea method in the program, the sub-database table rules will automatically take effect
+##### Step 3: Normally use the pintea method in the program, the sub-database table rules will automatically take effect
 ```
 For (i:=0;i<100;i++)
  New TheUser().put("databaseId", i).insert();
@@ -113,19 +113,19 @@ Masters[2].iExecute(TheUser.class, "insert into ", shard(3), " (id, name) values
                 USE_BOTH, new PrintSqlHandler());
 ```
 The ShardTB method can return the table name corresponding to the current entity (that is, a string) according to the given table key value and the part table policy.
-The ShardDB method can return the library corresponding to the current entity (that is, the SqlBoxContext instance) according to the given database key value and the sub-database strategy. When a SqlBoxContext instance appears in the Sql method, it will force the execution of the SQL execution right. The purpose of the sub-library.  
+The ShardDB method can return the library corresponding to the current entity (that is, the DbContext instance) according to the given database key value and the sub-database strategy. When a DbContext instance appears in the Sql method, it will force the execution of the SQL execution right. The purpose of the sub-library.  
 
 Starting with version 2.0.4, when @ShardTable and @ShardDatabase are marked on the same single primary key, you can use the Shard (primary key value) method, which returns both the table name and the library instance.
 The parameters of the above three methods are different according to the sub-database. When calculating, the parameters can receive Collection, array, and multiple parameters, but it should be noted that if multiple table names or multiple libraries are calculated, they will be directly thrown. A runtime exception, because jSqlBox does not support automatic cross-database, cross-table summary SQL results, which requires programmers to manually cross-database cross-table SQL summary, or try to avoid this kind of operation in business design.
 
 ##### Configuration of sub-library table
-Now let's go back and talk about the two configuration methods in the SqlBoxContext:
+Now let's go back and talk about the two configuration methods in the DbContext:
 setShardingTools(ShardingTool[])
 Used to set a set of Sharding tools, for @ShardTable({ "MOD", "8" }) and @ShardDatabase({ "RANGE", "10" }) These two annotations are provided by jSqlBox with default An instance of the ShardingTool interface to handle. However, jSqlBox only supports the simplest MOD and RANGE strategies. If you want to add other user-defined sharding strategies, such as @ShardTable({ "Unknow", "8" }), you must call the setShardingTools method. To configure your own ShardingTool, it can accept a ShardingTool array to handle different strategies. Note that the setShardingTools method will clear the strategy that comes with jSqlBox. If you want to keep the two policies that come with it, you must set it like this:
 ctx.setShardingTools(new ShardingModTool(), new ShardingRangeTool(), new custom strategy 1(), new custom strategy 2()...}
 
 setSnowflakeCreator method to set distributed primary key generator
-jSqlBox comes with a distributed primary key generator named SnowflakeCreator, which has four build parameters, meaning the data center digits (0~9), workstation digits (0~9), data center ID (0~511). ), workstation ID (0~511), the sum of the first two parameters must be 10, and the sum of the last two parameters must be less than 1024. For more information about the Snowflake algorithm, see [here] (https://www.cnblogs. Com/relucent/p/4955340.html), because it marks the unique ID of the workstation, so the SnowflakeCreator of each SqlBoxContext can not be the same, only the following method can be called at runtime to dynamically configure a distribution for each main library at runtime. Primary key generator:
+jSqlBox comes with a distributed primary key generator named SnowflakeCreator, which has four build parameters, meaning the data center digits (0~9), workstation digits (0~9), data center ID (0~511). ), workstation ID (0~511), the sum of the first two parameters must be 10, and the sum of the last two parameters must be less than 1024. For more information about the Snowflake algorithm, see [here] (https://www.cnblogs.com/relucent/p/4955340.html), because it marks the unique ID of the workstation, so the SnowflakeCreator of each DbContextcan not be the same, only the following method can be called at runtime to dynamically configure a distribution for each main library at runtime. Primary key generator:
 Masters[i].setSnowflakeCreator(new SnowflakeCreator(5, 5, 0, i));
 The advantage of SnowflakeCreator distributed primary key compared with UUID is that it is a long type value. If it is carefully maintained, the machine id of each application is guaranteed to be different, and the time of each machine is not called back, it can be implemented in the whole distributed environment. The same id will not appear.
 
