@@ -1,93 +1,95 @@
-SqlBoxContext is a sessionless lightweight object. The easiest way to use it is to create an instance with the new SqlBoxContext() or new SqlBoxContext(DataSource) method, so that it can be used quickly for newcomers, but for the need In the case of changing the default configuration and providing more functions (such as transaction management, log output, etc.), more configuration is necessary. There are two ways to configure SqlBoxContext (previously 3 types, the SqlBoxContextConfig class has been removed since version 2.0.4):
+All functions of jSqlBox are based on DbContext. DbContext is a sessionless lightweight object. The easiest way to use it is to create an instance with the new DbContext () or new DbContext (DataSource) method, so that for novices Get started soon, but for situations where you need to change the default configuration and provide more features (such as transaction management, log output, etc.), more configuration is necessary. There are two ways to configure DbContext:
 
-### 1. Set each SqlBoxContext directly with the set method.
+### 1. Use the set method to set each DbContext directly
 Examples of use are as follows:
 ```
-SqlBoxContext ctx=new SqlBoxContext(ds);
-ctx.setDialect(Dialect.H2);//Set dialect
-ctx.setAllowShowSQL(true); //Allow log output
+DbContextctx = new DbContext (ds);
+ctx.setDialect (Dialect.H2); // Set dialect
+ctx.setAllowShowSQL (true); // Allow log output
 ```
-SqlBoxContext is a pseudo-thread-safe object. All methods that start with set are not thread-safe, but as long as these set methods are called only once when the program starts, it will not affect the thread safety of the SqlBoxContext instance.
+DbContext is a pseudo-thread-safe object. All the methods that start with set are not thread-safe, but as long as these set methods are guaranteed to be called only once when the program starts, it will not affect the thread safety of the DbContext instance.
 All configuration methods are as follows:
 ```
-setAllowShowSQL(Boolean) //Enable or disable the log output function, see below
-setBatchSize(Integer) / / set the default number of batch cache, see below
-setConnectionManager (ConnectionManager) / / set the connection manager, see "transaction configuration"
-setLogger(DbProLogger) //Set a log handler, see below
-setMasters(DbPro[]) //Set a set of main libraries, see "Division Tables"
-setMasterSlaveOption(SqlOption) / / set the master-slave library access strategy, see "sub-library table"
-setName (String) / / set a name for yourself, see "sub-library table"
-setSlaves(DbPro[]) //Set a set of slave libraries, see "Partition table"
-setSqlHandlers(SqlHandler[]) //Set a set of global interceptors, see "Introduction to Handler class"
-setSqlTemplateEngine(SqlTemplateEngine) //Set the template engine, see "tXxxx template method"
-setDialect(Dialect) //Manually specify the database dialect of SqlBoxContext instead of guessing the dialect type automatically by jSqlBox based on DataSource
-setShardingTools(ShardingTool[]) //Set a Sharding tool, see "Division Table"
-setSnowflakeCreator (SnowflakeCreator) / / set a distributed primary key generator, see "sub-library table"
+setAllowShowSQL (Boolean) // Enable or disable log output function, see below
+setBatchSize (Integer) // Set the default number of batch cache, see below
+setConnectionManager (ConnectionManager) // Set the connection manager, see "Transaction Configuration"
+setMasters (DbPro []) // Set a group of master libraries, see "Sub-library sub-table"
+setMasterSlaveOption (SqlOption) // Set the master-slave library access strategy, see "Sub-library sub-table"
+setName (String) // Set a name for yourself, see "Sub-library sub-table"
+setSlaves (DbPro []) // Set a group of slave libraries, see "Sub-library sub-table"
+setSqlHandlers (SqlHandler []) // Set a set of global interceptors, see "Introduction to Handler class"
+setSqlTemplateEngine (SqlTemplateEngine) // Set template engine, see "tXxxx template method"
+setDialect (Dialect) // Manually specify the database dialect of DbContext, instead of the jSqlBox automatically guessing the dialect type based on the DataSource
+setShardingTools (ShardingTool []) // Set a Sharding tool, see "Sub-database sub-table"
+setSnowflakeCreator (SnowflakeCreator) // Set a distributed primary key generator, see "Sub-database sub-table"
+setGlobalNextAuditorGetter (Object) // See @CreateBy and @LastModifiedBy section of entity annotation
+setIgnoreNull (boolean) // The default is false, if set to true, all entities will ignore the field with a value of null when saving or updating, use with caution!
+setIgnoreEmpty (boolean) // The default is false. If set to true, all entities will ignore fields with null or empty string when saving or updating. Use with caution!
 ```
+The setIgnoreNull and setIgnoreEmpty methods should be used with caution, because it ignores null or empty attributes when the entity is stored or updated. Generally do not open these two switches, but manually add an IGNORE_NULL or IGNORE_EMPTY parameter when the entity is inserted or updated, such as:
+user.insert (DB.IGNORE_EMPTY);
+Although this is a little more troublesome, it can better control the handling of null and null values ​​of entity fields.
 
-### 2. Call the setGlobalNextXxxx series static method:
-Calling the static methods in the following SqlBoxContext can also achieve quick configuration purposes:
+### 2. Call the setGlobalNextXxxx series of static methods:
+Calling the following static methods in DbContext can also achieve the purpose of rapid configuration:
 ```
-setGlobalNextAllowShowSql(Boolean)
-setGlobalNextBatchSize(Integer)
-setGlobalNextConnectionManager(ConnectionManager)
-setGlobalNextIocTool(IocTool)
-setGlobalNextLogger(DbProLogger)
-setGlobalNextMasterSlaveOption(SqlOption)
-setGlobalNextSqlHandlers(SqlHandler...)
-setGlobalNextTemplateEngine(SqlTemplateEngine)
-setGlobalNextDialect(Dialect)
-setGlobalNextShardingTools(ShardingTool[])
-setGlobalNextSnowflakeCreator(SnowflakeCreator)
-setGlobalNextSqlMapperGuesser(SqlMapperGuesser)
+setGlobalNextAllowShowSql (Boolean)
+setGlobalNextBatchSize (Integer)
+setGlobalNextConnectionManager (ConnectionManager)
+setGlobalNextIocTool (IocTool)
+setGlobalNextMasterSlaveOption (SqlOption)
+setGlobalNextSqlHandlers (SqlHandler ...)
+setGlobalNextTemplateEngine (SqlTemplateEngine)
+setGlobalNextDialect (Dialect)
+setGlobalNextShardingTools (ShardingTool [])
+setGlobalNextSnowflakeCreator (SnowflakeCreator)
+setGlobalNextSqlMapperGuesser (SqlMapperGuesser)
+setGlobalNextAuditorGetter (Object)
+setGlobalNextIgnoreEmpty (boolean)
+setGlobalNextIgnoreNull (boolean)
 ```
-These methods tell SqlBoxContext what the default global configuration parameters are. All methods start with "setGlobalNext", indicating that it is a global switch method, which will affect the default configuration of the next SqlBoxContext of the entire project, so be careful when using it, usually only run once at the beginning of the program, set each The default parameters. Note that it only affects the creation of the next SqlBoxContext instance. For example, calling SqlBoxContext.setGlobalNextAllowShowSql(true) if the SqlBoxContext has been created does not affect the previously created SqlBoxContext instance.
+These methods tell DbContext what the default global configuration parameters are. All methods start with "setGlobalNext", indicating that it is a global switch method, which will affect the default configuration of the next DbContext of the entire project, so use caution, usually only run once at the beginning of the program, set each The default parameters. Note that it only affects the next DbContext instance creation. For example, calling DbContext.setGlobalNextAllowShowSql (true) when the DbContext has been created will not affect the previously created DbContext instance.
 
-There is no such thing as reading configuration files in jSqlBox. All configurations are done through Java code. For those situations where you need to change the configuration by reading the configuration file, please implement the conversion of the configuration file to the Java configuration. This is the program. The basic skills of the staff.
+In the jSqlBox, except for the logging system, all configuration is done through Java code. For the configuration that must be changed by reading the configuration file, please implement the conversion of the configuration file to Java configuration.
 
-### There is also a special static configuration in the SqlBoxContext
-SqlBoxContext.setGlobalSqlBoxContext(SqlBoxContext);
-Indicates the default global SqlBoxContext instance that sets the entire project, usually used for ActiveRecord instances in a single data source, for example:
-New User().insert();
-This usage, if the User instance does not configure its own SqlBoxContext (see the "ActiveRecord" section), it will call this default global SqlBoxContext instance for database access operations.
-The default global SqlBoxContext instance can be obtained in the program using the static method SqlBoxContext.getGlobalSqlBoxContext() or JSQLBOX.gctx() method.
+### There is also a special static configuration in DbContext
+DbContext.setGlobalDbContext (DbContext);
+It means to set the default global DbContext instance of the entire project. It is usually used for ActiveRecord instances in the case of a single data source, for example:
+new User (). insert ();
+In this usage, if the User instance does not configure its own DbContext (see the "ActiveRecord" section for details), it will call this default global DbContext instance for database access operations.
+In the program, you can use the static method DbContext.getGlobalDbContext () or DB.gctx () method to get this default global DbContext instance.
 
-### SqlBoxContext each setting method detailed
+### Detailed explanation of each setting method of DbContext
 
-#### setAllowShowSQL(Boolean) Turn log output on or off
-This setting is used to set whether to allow jSqlBox to output logs. The default is off.
-Usually open this switch to see the log output, but not necessarily, it is also related to the log tool configured by jSqlBox, and the configuration file of the log tool itself.
+#### setAllowShowSQL (Boolean) Turn log output on or off
+This setting is used to set whether to allow jSqlBox to output logs, and the default is off.
+Turn on this switch, you should be able to see the log output to the console, but it is not necessarily related to what log tool jSqlBox is configured and the settings of the log tool itself configuration file, for example, in the root directory of the project (corresponding to the main development environment / resources directory) Add a text file "jlogs.properties" with the following content:
+log = com.github.drinkjava2.jlogs.SimpleSLF4JLog
+Then the whole project will use SLF4J for log output.
 
-#### setBatchSize(Integer) Set the default number of batch caches
-jSqlBox has a batch switch function, SQL batch insert, update statements are cached in memory, and then call the database batch function (if supported) to refresh to the database at a time to speed up, setBatchSize method is used to set the cache size The default is 300. (See the “Batch Processing” section for details)
+#### setBatchSize (Integer) Set the default number of batch buffers
+There is a batch switch function in jSqlBox. SQL batch insert and update statements are cached in memory, and then the batch function of the database (if supported) is refreshed to the database once to speed up. The setBatchSize method is used to set the cache size , The default value is 300. (See "Batch Processing" section for details)
 
-#### setConnectionManager(ConnectionManager) Setting up the connection manager
-This is related to the transaction, please see the section "Transaction Configuration" for details.
+#### setConnectionManager (ConnectionManager) Set connection manager
+This is related to transactions, please refer to the "Transaction Configuration" section for details
 
-#### setLogger(DbProLogger) //Set a log handler
-Set a log processor, the log processor must implement the DbProLogger interface. There are 4 methods info, warn, error, and debug that need to be implemented.
-If you do not set the log processor, you will use the system's own DefaultDbProLogger instance, which is based on such a strategy:
-If the system finds that commons-logging exists in the project classpath, use it if Commons-
-Logging is configured to call Log4J, and then it uses Log4j as the log output (if Log4j is configured as SLF4J...). If commons-logging is not found, jSqlBox will use the java.util.logging.Logger that comes with the JDK. This design is to ensure that jSqlBox can find a Logger in any environment.
-If you are not satisfied with the jSqlBox's own log processor, you can use the setLogger method to replace it.
+#### setSqlHandlers (SqlHandler []) Set a set of global interceptors
+It is used to set one or more interceptors for the current DbContext. All pintea SQL operations based on this DbContext instance are processed by the interceptor. For details, see "Handler Class Introduction".
 
-#### setSqlHandlers(SqlHandler[]) Set a set of global interceptors
-Used to set one or more interceptors for the current SqlBoxContext. All the pintea-based SQL operations based on this SqlBoxContext instance are handled by the interceptor. See "Handler Class Introduction" for details.
+#### setSqlTemplateEngine (SqlTemplateEngine) Set template engine
+jSqlBox comes with a simple template engine, but it can use the setSqlTemplateEngine method to switch the template engine configuration, which has been introduced in the "t series template method" section. Note that the template engine can not only be set in DbContext, but also can be used as a method parameter in the pintea system for temporary use.
 
-#### setSqlTemplateEngine(SqlTemplateEngine) Setting the template engine
-jSqlBox comes with a simple template engine, but it can use the setSqlTemplateEngine method to switch the template engine configuration, which has been introduced in the "t series template method" section. Note that the template engine can be set not only in the SqlBoxContext, but also as a method parameter in the pintea system for temporary use.
+There is an example in the demo / jsqlbox-beetl directory of jSqlBox, which demonstrates how to customize your own SQL template in jSqlBox. This example uses Beetl as the template engine
 
-There is an example in the jSqlBox demo/jsqlbox-beetlsql directory that demonstrates how to customize your own SQL template in jSqlBox. This example uses BeetlSql as the template engine. Because the BeetlSql development team may not have thought of someone to extract its template engine, so the template function and the persistence layer function are too tightly combined, it is not easy to strip, open some unconventional methods, and some minor problems, such as providing a data source. Initialize BeetlSQL, which is not necessary for a template function. However, as an example project, the problem is not big.
-
-#### setDialect(Dialect) Specify database dialect
-Specify the database dialect of the SqlBoxContext instance instead of guessing the dialect type based on the DataSource. If you do not specify a dialect when constructing a SqlBoxContext instance, it will get a connection from the DataSource, read the MetaData of the database, and automatically guess the current database dialect type. (See the jDialects project for details).
+#### setDialect (Dialect) Specify the database dialect
+Specify the database dialect of the DbContext instance instead of guessing the dialect type based on the DataSource. If you do not specify a dialect when constructing the DbContext instance, it will obtain a connection from the DataSource, read the database's MetaData, and automatically guess the current database dialect type. (See jDialects project for details).
  
-#### setName(String) Set a name for yourself
-Set the name of the current SqlBoxContext instance. In some cases (such as in the sub-database sub-table environment), you can use this name to distinguish different context instances.
+#### setName (String) Set a name for yourself
+Set the name of the current DbContext instance. In some occasions (such as in a library and table environment), you can use this name to distinguish different context instances.
 
-#### The following is the configuration related to the sub-library table. For details, please refer to the section “Sub-database sub-table”.
-setMasterSlaveOption(SqlOption) Sets the master-slave library access policy
-setMasters(DbPro[]) sets a set of main libraries
-setSlaves(DbPro[]) sets a set of slave libraries
-setShardingTools(ShardingTool[]) Set a Sharding tool
-setSnowflakeCreator(SnowflakeCreator) sets up a distributed primary key generator instance
+#### The following is the configuration related to the sub-library sub-table, see the section “Sub-library sub-table” for details
+setMasterSlaveOption (SqlOption) Set master-slave library access strategy
+setMasters (DbPro []) Set a set of master libraries
+setSlaves (DbPro []) Set a set of slave libraries
+setShardingTools (ShardingTool []) Set a Sharding tool
+setSnowflakeCreator (SnowflakeCreator) sets a distributed primary key generator instance
