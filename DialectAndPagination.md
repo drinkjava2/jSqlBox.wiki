@@ -1,3 +1,4 @@
+### Dialect and Pagination
 All functions related to cross-database such as paging, DDL generation, entity source code generation, primary key, function transformation, and entity annotation analysis of jSqlBox depend on the jDialects module.
 jDialects is an independent project, supports more than 80 database dialects, supports more than ten major JPA annotations, it can be used by third-party DAO tools, for a detailed introduction to it, please move to its homepage to study: [jDialects homepage] (https://github.com/drinkjava2/jDialects)
 
