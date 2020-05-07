@@ -11,4 +11,4 @@
   *  [[Sharding|Sharding]]
 * [[Demos|Demos]]
 * [[Speed Test|SpeedTest]]
-* [Chinese WIKI中文手册](https://gitee.com/drinkjava2/jSqlBox/wikis/%E7%AE%80%E4%BB%8B)
+* [Chinese WIKI中文手册](https://gitee.com/drinkjava2/jsqlbox/wikis/pages)
