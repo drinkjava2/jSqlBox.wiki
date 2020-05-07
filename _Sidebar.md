@@ -9,6 +9,8 @@
   *  [[Query Cache|QueryCache]]
   *  [[Dynamic Configuration|DynamicConfiguration]]
   *  [[Sharding|Sharding]]
+  *  [[Transaction|Transaction]]
+  *  [[Distributed Transaction|Distributed Transaction]]
 * [[Demos|Demos]]
 * [[Speed Test|SpeedTest]]
 * [Chinese WIKI中文手册](https://gitee.com/drinkjava2/jsqlbox/wikis/pages)
